@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<title>LoL A–Z-Challenge</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Jeden League-of-Legends-Champion einmal gewinnen, von A bis Z.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f4f4f5'/%3E%3Cpath d='M9 9h14L9 23h14' fill='none' stroke='%23151518' stroke-width='3.6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* --h ist der Farbton aus dem Splash-Bild des aktuellen Champions. Flächen bleiben fast neutral, nur der Akzent trägt Farbe. */
+:root{color-scheme:dark;--h:200;--bg:oklch(.165 .012 var(--h));--deep:oklch(.125 .01 var(--h));--panel:oklch(.215 .016 var(--h));--line:oklch(.33 .02 var(--h));--ink:oklch(.97 .005 var(--h));--soft:oklch(.76 .02 var(--h));--hot:oklch(.82 .13 var(--h));--on:oklch(.17 .04 var(--h));--win:#7cc7f5;--loss:#ff929c;--big:"Barlow Condensed","Arial Narrow",sans-serif;--r:8px}
+*{box-sizing:border-box;min-width:0}
+html{scrollbar-color:var(--line) var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--big);font-weight:600;line-height:1;margin:0}
+h2{font-size:34px}
+p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
+[hidden]{display:none!important}
+.wrap{max-width:1360px;margin:auto;padding-inline:max(16px,4vw)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:0 18px;border-radius:var(--r);border:1px solid var(--line);background:var(--panel);font-weight:600;text-decoration:none;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--soft)}
+.btn.hot{background:var(--hot);border-color:var(--hot);color:var(--on)}
+.btn.hot:hover{background:var(--ink);border-color:var(--ink)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+
+header{position:relative;background:var(--deep);isolation:isolate;overflow:hidden}
+header>.wrap{min-height:min(76vh,720px);display:flex;flex-direction:column}
+#splash{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 18%;z-index:-2}
+header::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to bottom,oklch(.125 .01 var(--h)/.85),transparent 24%),linear-gradient(to top,var(--bg),transparent 46%),linear-gradient(to right,oklch(.125 .01 var(--h)/.82),oklch(.125 .01 var(--h)/.45) 38%,transparent 66%)}
+.top{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;min-height:76px;padding-block:12px}
+.brand{font:700 25px/1 var(--big);display:flex;align-items:center;gap:11px;white-space:nowrap}
+.brand svg{width:32px;height:32px;flex:none}
+.menu{display:flex;gap:2px}
+.menu button{border:0;background:none;min-height:44px;padding:0 13px;border-radius:var(--r);font-weight:500;white-space:nowrap}
+.menu button:hover{background:oklch(.97 .005 var(--h)/.12)}
+.me{margin-left:auto;display:flex;align-items:center;gap:14px;font-weight:600}
+#who{overflow-wrap:anywhere}
+#opgg{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 13px;border-radius:var(--r);background:#5383e8;color:#071227;font-weight:700;text-decoration:none;white-space:nowrap}
+#opgg:hover{background:var(--ink)}
+.live{display:flex;align-items:center;gap:9px;font-size:15px;color:var(--soft)}
+.live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--soft);flex:none}
+.live[data-s=idle]::before{background:#5fd38d}
+.live[data-s=select]::before,.live[data-s=game]::before{background:var(--hot)}
+.hero{margin-top:auto;padding:64px 0 44px}
+#kicker{font-size:17px;font-weight:600;color:var(--hot)}
+.hero h1{font-size:clamp(58px,9.4vw,138px);font-weight:700;line-height:.88;margin:8px 0 12px -.02em;overflow-wrap:anywhere}
+.hero .t{font-size:20px;color:var(--soft)}
+#roles{display:flex;width:fit-content;max-width:100%;margin-top:28px;overflow-x:auto;scrollbar-width:none;border:1px solid oklch(.97 .005 var(--h)/.18);border-radius:var(--r);background:oklch(.125 .01 var(--h)/.78)}
+#roles button{flex:none;min-height:54px;padding:6px 18px;border:0;background:none;font-weight:600;line-height:1.2;text-align:left}
+#roles button+button{border-left:1px solid oklch(.97 .005 var(--h)/.12)}
+#roles button span{display:block;font-weight:400;font-size:14px;color:var(--soft)}
+#roles button:hover{background:oklch(.97 .005 var(--h)/.1)}
+#roles [aria-pressed=true],#roles [aria-pressed=true]:hover{background:var(--ink);color:var(--deep)}#roles [aria-pressed=true] span{color:inherit}
+#roles button:focus-visible{outline-offset:-4px}
+.act{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+#roll{min-height:54px;padding:0 24px;font-size:18px}#roll svg{width:23px;height:23px;flex:none}
+#drop,#rev{min-height:54px}
+#left{align-self:center;margin-left:6px}
+
+.score{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:26px 56px;align-items:end;padding:28px 32px 26px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.score b{display:block;font:600 40px/1 var(--big)}
+.score span{color:var(--soft);font-size:15px}
+.score .a{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px}.score .a b{font-size:60px;font-weight:700}.score .a span{font-size:17px}
+.nums{display:flex}.nums div{padding-left:28px;margin-left:28px;border-left:1px solid var(--line)}.nums div:first-child{margin:0}
+.nums b{margin-bottom:6px}
+#ms ol{position:relative;height:54px;list-style:none;margin:18px 0 0;padding:0;background:linear-gradient(var(--hot),var(--hot)) 0 0/var(--p) 8px no-repeat,linear-gradient(var(--line),var(--line)) 0 0/100% 8px no-repeat;border-radius:4px 4px 0 0}
+#ms li{position:absolute;top:0;transform:translateX(-50%);padding-top:17px;font-size:14px;line-height:1;color:var(--soft)}
+#ms li::before{content:"";position:absolute;top:0;left:calc(50% - 1px);width:2px;height:12px;background:var(--soft)}
+#ms li:last-child{transform:translateX(-100%)}#ms li:last-child::before{left:auto;right:0}
+#ms li.ok{color:var(--hot);font-weight:700}#ms li.ok::before{background:var(--ink)}
+#ms p{font-size:15px;color:var(--soft);margin-top:-8px}
+
+#elo{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 28px;padding-top:24px;border-top:1px solid var(--line)}
+#elo span{display:block}#elo b{font-size:32px;margin:5px 0 3px}#elo b.up{color:var(--win)}#elo b.dn{color:var(--loss)}
+#elo b svg,#rk svg{width:.72em;height:.82em;margin-right:.32em;vertical-align:-.03em}
+#elo button{border:0;background:none;padding:0;min-height:28px;color:var(--soft);font-size:15px;text-decoration:underline;text-underline-offset:3px}#elo button:hover{color:var(--ink)}
+#rk{white-space:nowrap}
+.sec{padding-top:64px}.sec>h2{margin-bottom:8px}
+.cap{color:var(--soft)}
+#wall{--n:17;--g:7px;margin:26px calc(var(--g)*-1) 0 0;line-height:0}
+#wall a{text-decoration:none}#wall span{white-space:nowrap}
+#wall i,#wall b{display:inline-block;vertical-align:top;width:calc(100%/var(--n) - var(--g));aspect-ratio:1;margin:0 var(--g) var(--g) 0;border-radius:6px}
+#wall b{font:600 clamp(26px,3.6vw,46px)/1 var(--big);display:inline-grid;place-items:center;color:var(--soft);border:1px solid var(--line)}
+#wall a:hover b{color:var(--ink);border-color:var(--ink)}#wall a.full b{color:var(--hot);border-color:var(--hot)}
+#wall i{overflow:hidden;background:var(--panel);filter:grayscale(1) brightness(.62)}#wall img{display:block;width:100%;height:100%;transform:scale(1.1)}
+#wall i.done{filter:none;box-shadow:0 0 0 2px var(--hot)}
+#wall i.next{filter:none;box-shadow:0 0 0 2px var(--ink)}
+#wall a:hover i:not(.done,.next){filter:grayscale(1) brightness(.95)}
+
+#games{display:flex;gap:14px;overflow-x:auto;margin-top:20px;padding-bottom:14px;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.g{flex:0 0 244px;scroll-snap-align:start;position:relative;height:158px;border-radius:var(--r);overflow:hidden;background:var(--panel);isolation:isolate;padding:14px 16px;display:flex;flex-direction:column;justify-content:flex-end;font-size:14px;line-height:1.4}
+.g img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 18%;z-index:-2}
+.g::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,var(--deep) 22%,transparent 85%)}
+.g b{font:600 25px/1.1 var(--big)}
+.g .o{position:absolute;top:12px;left:12px;padding:2px 10px;border-radius:5px;font-weight:700;background:var(--win);color:#06202f}.g.lost .o{background:var(--loss);color:#380a10}.g.lost img{filter:saturate(.4)}.g.re .o{background:#c9c8c5;color:#222}.g.re img{filter:grayscale(1) brightness(.75)}
+.empty{color:var(--soft);max-width:60ch}
+
+nav{position:sticky;top:0;z-index:5;background:var(--bg);margin-top:8px;padding-block:14px;border-bottom:1px solid var(--line)}
+.tools{display:flex;flex-wrap:wrap;gap:10px}
+#q{flex:1 1 240px}
+#q,select,dialog input{min-height:44px;padding:0 14px;border-radius:var(--r);border:1px solid var(--line);background:var(--deep)}
+#q:hover,select:hover,dialog input:hover{border-color:var(--soft)}
+select{appearance:none;padding-right:38px;background:var(--deep) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23bbb' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") right 14px center no-repeat}
+::placeholder{color:var(--soft);opacity:1}
+.seg{display:flex;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--deep)}
+.seg button{border:0;background:none;min-height:42px;padding:0 16px;font-weight:600}
+.seg button:hover{background:var(--panel)}.seg [aria-pressed=true],.seg [aria-pressed=true]:hover{background:var(--ink);color:var(--deep)}
+.seg button:focus-visible{outline-offset:-4px}
+main{padding-block:26px 72px}
+/* Buchstaben und Champions laufen in einem Raster durch, so bleiben keine Löcher. */
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px}
+section.l{display:contents}
+section.l h2{scroll-margin-top:92px;aspect-ratio:308/440;display:flex;flex-direction:column;justify-content:space-between;padding:14px 14px 12px;border:1px solid var(--line);border-radius:var(--r);font-size:92px;font-weight:700;line-height:.8;color:var(--hot)}
+section.l h2 span{font:500 15px/1.3 Barlow,sans-serif;color:var(--soft)}
+section.l.full h2{background:var(--hot);border-color:var(--hot);color:var(--on)}section.l.full h2 span{color:var(--on)}
+.c{position:relative;border:0;padding:0;background:var(--panel);text-align:left;aspect-ratio:308/440;border-radius:var(--r);overflow:hidden;isolation:isolate}
+.c img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%;z-index:-2;filter:grayscale(1) brightness(.62);transition:filter .2s,transform .3s}
+.c::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,var(--deep) 4%,transparent 50%)}
+.c .tx{position:absolute;left:12px;right:8px;bottom:11px}
+.c .n{display:block;font:600 22px/1 var(--big)}
+.c .r{display:block;font-size:14px;line-height:1.25;margin-top:4px;color:var(--soft)}
+.c.done img,.c.next img{filter:none}
+/* Sammelkarte: Rahmen und Glanz liegen in .gl, damit ::before und ::after der Karte frei bleiben. */
+.gl{display:none;position:absolute;inset:0;border-radius:inherit;pointer-events:none;--f1:oklch(.95 .05 var(--h));--f2:var(--hot);--f3:oklch(.5 .1 var(--h))}
+.c.done .gl{display:block}
+.gl::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:4px;background:linear-gradient(150deg,var(--f1),var(--f2) 22%,var(--f3) 48%,var(--f2) 72%,var(--f1));mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.gl::after{content:"";position:absolute;inset:4px;border-radius:5px;box-shadow:inset 0 0 0 1px oklch(.1 .01 var(--h)/.7);background:radial-gradient(circle at var(--mx,50%) var(--my,50%),#fff9,#fff2 32%,transparent 62%);mix-blend-mode:soft-light;opacity:0;transition:opacity .25s}
+.c.gold .gl{--f1:#fff3cf;--f2:#e9bb55;--f3:#8a5f17}
+.c.gold .gl::after{background:radial-gradient(circle at var(--mx,50%) var(--my,50%),#fffc,transparent 58%),repeating-linear-gradient(115deg,#ffd97a00 0 14px,#ffe9b0b0 22px,#ffd97a00 30px 44px) var(--mx,50%) 0/220% 100%}
+.c.gold svg{background:#e9bb55;color:#2a1c02}.c.gold .r{color:#f3cf7f;font-weight:600}
+.c.done:hover .gl::after,.c.done:focus-visible .gl::after{opacity:1}
+.c.done{transition:transform .25s ease-out}.c.done:hover{z-index:2}
+.c .grey{animation:drain 1.5s .25s cubic-bezier(.6,0,.2,1) forwards}
+.c .ln{position:absolute;inset:auto 0 0;height:3px;background:#fff;box-shadow:0 0 18px 6px var(--hot);animation:rise 1.5s .25s cubic-bezier(.6,0,.2,1) both}
+.c.unlock{z-index:3;animation:lift 2.3s ease-out}.c.unlock svg{animation:pop .5s 1.6s cubic-bezier(.3,1.8,.5,1) both}.c.unlock .gl{animation:show .5s 1.5s both}
+@keyframes drain{from{clip-path:inset(0)}to{clip-path:inset(0 0 100%)}}
+@keyframes rise{from{bottom:0;opacity:1}92%{opacity:1}to{bottom:100%;opacity:0}}
+@keyframes lift{0%,100%{transform:none;box-shadow:0 0 0 0 transparent}15%,70%{transform:scale(1.08);box-shadow:0 10px 50px var(--hot)}}
+@keyframes pop{from{transform:scale(0)}}
+@keyframes show{from{opacity:0}}
+.c.next{box-shadow:0 0 0 2px var(--ink)}
+.c svg{display:none;position:absolute;top:9px;right:9px;width:28px;height:28px;padding:7px;border-radius:50%;background:var(--hot);color:var(--on)}
+.c.done svg{display:block}
+.c.no:not(.done) img{filter:grayscale(1) brightness(.32)}.c.no .r{color:var(--loss)}
+.c.ban::before{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent calc(50% - 1px),var(--loss) calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px))}
+.c:hover img{filter:none;transform:scale(1.04)}
+footer{color:var(--soft);font-size:14px;padding-block:22px 34px;border-top:1px solid var(--line)}
+
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);width:min(520px,calc(100vw - 32px));max-height:calc(100vh - 40px);padding:28px;box-shadow:0 24px 80px #000c;scrollbar-width:thin}
+dialog::backdrop{background:oklch(.1 .01 var(--h)/.78)}
+dialog h2{margin-bottom:20px}
+dialog label{display:block;font-weight:600;margin-bottom:16px}
+dialog select,dialog input{display:block;width:100%;margin-top:6px;font-weight:400}
+dialog p{color:var(--soft)}
+dialog p+p{margin-top:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:22px}.row .l{margin-right:auto}
+#pos{width:min(820px,calc(100vw - 32px))}#pos h2{margin-bottom:12px}
+#pos .bar{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 10px}#pos .bar input{flex:1 1 180px;width:auto;margin:0}#pos .bar select{flex:0 1 190px;width:auto;margin:0}
+#posl{height:min(52vh,520px);overflow:auto;scrollbar-width:thin;border-top:1px solid var(--line)}
+.pr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 8px 8px 0;border-bottom:1px solid var(--line)}
+.pr>div:first-child{flex:1 1 150px}.pr b{font:600 22px/1 var(--big)}.pr a{display:block;font-size:14px;color:var(--soft)}
+.pb{display:flex;gap:4px}.pb button{min-height:44px;padding:0 11px;border:1px solid var(--line);border-radius:3px;background:none;color:var(--soft);font-size:15px}
+.pb button:hover{border-color:var(--ink)}.pb [aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:var(--on);font-weight:700}
+#party{width:min(720px,calc(100vw - 24px));padding:0;overflow:hidden;background:var(--deep);text-align:center}
+#party canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#pim{display:flex;height:230px}#pim img{flex:1;width:0;height:100%;object-fit:cover;object-position:50% 15%}
+#party .in{padding:0 24px 28px;margin-top:-78px;position:relative}
+#pbig{font:600 clamp(110px,26vw,190px)/.8 var(--big);color:var(--hot);text-shadow:0 4px 30px var(--deep)}
+#party h2{margin:18px 0 8px}#party p{max-width:46ch;margin:0 auto 20px;color:var(--soft)}
+@media(max-width:560px){.pb{width:100%}.pb button{flex:1;padding:0 2px;font-size:14px}#pos{padding:18px}}
+#bak{border-top:1px solid var(--line);margin-top:24px;padding-top:20px}#bak h3{font-size:28px;margin-bottom:8px}#bak p{margin-bottom:14px}#bak label{margin-bottom:10px}#bak .row{justify-content:flex-start;margin-top:0}
+#share h3{font-size:28px;margin:30px 0 10px}#share label{margin:0 0 6px}.copy{display:flex;gap:8px}.copy input{margin:0;flex:1}#pubst{margin:8px 0 12px}
+#stat{width:min(780px,calc(100vw - 32px))}
+#stat .hd{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}#stat .hd h2{margin:0}
+#stat h3{font-size:30px;margin:30px 0 10px}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:16px}
+.k b{display:block;font:600 50px/.95 var(--big)}.k span{font-size:15px;color:var(--soft)}
+.q{display:grid;grid-template-columns:72px minmax(0,1fr) 128px;gap:12px;align-items:center;padding:6px 0}
+.q i{display:block;height:14px;border-radius:0 4px 4px 0;background:var(--win);min-width:2px}
+.q div{border-left:1px solid var(--soft)}.q span{text-align:right;color:var(--soft);font-size:15px}.q span b{color:var(--ink)}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+th{text-align:left;color:var(--soft);font-weight:600;font-size:14px}th,td{white-space:nowrap;padding:8px 12px 8px 0;border-bottom:1px solid var(--line)}
+#champ{width:min(620px,calc(100vw - 32px));padding:0}
+#champ .pic{position:relative;height:250px;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;padding:0 28px 4px}
+#champ .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 18%;z-index:-2}
+#champ .pic::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,var(--panel),transparent 72%)}
+#champ h2{font-size:56px;font-weight:700;line-height:.92;margin:0 0 6px;overflow-wrap:anywhere}
+#champ .pic p{color:var(--ink)}
+#champ .in{padding:20px 28px 28px}
+#chst{font-weight:600}#chst.ok{color:var(--hot)}
+#champ .k{margin:20px 0 16px;grid-template-columns:repeat(3,minmax(0,1fr))}#champ .k b{font-size:36px;margin-bottom:4px}
+#champ h3{font-size:26px;margin:24px 0 6px}
+#chg{list-style:none;margin:0;padding:0}
+#chg li{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:2px 12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+#chg li b{color:var(--win)}#chg li.lost b{color:var(--loss)}#chg li.re b{color:var(--soft)}#chg li span{color:var(--soft)}
+#reel{inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:24px 0;border:0;border-radius:0;background:oklch(.125 .01 var(--h)/.95);overflow:hidden;text-align:center;cursor:pointer;--w:min(230px,42vw,34vh);transition:background .5s}
+#reel[open]{display:flex;flex-direction:column;justify-content:center;gap:26px}
+#rlk{font-size:20px;font-weight:600;color:var(--hot);padding-inline:16px}
+#rlw{position:relative;padding-block:30px}
+#rlw::before,#rlw::after{content:"";position:absolute;left:calc(50% - 11px);border:11px solid transparent;transition:opacity .3s}
+#rlw::before{top:0;border-top-color:var(--hot)}#rlw::after{bottom:0;border-bottom-color:var(--hot)}
+#reel.hit #rlw::before,#reel.hit #rlw::after{opacity:0}
+#rls{position:relative;left:50%;display:flex;gap:14px;width:max-content;will-change:transform}
+#rls div{flex:none;width:var(--w);aspect-ratio:308/440;border-radius:10px;overflow:hidden;background:var(--panel);transition:transform .5s cubic-bezier(.3,1.5,.5,1),opacity .4s,box-shadow .5s}
+#rls img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 12%}
+#reel.hit #rls div{opacity:.16}#reel.hit #rls .w{opacity:1;transform:scale(1.13);box-shadow:0 0 0 3px var(--hot),0 0 90px var(--hot)}
+#rln{min-height:1.9em;padding-inline:16px;font-size:clamp(46px,8vw,104px);line-height:.9;font-weight:700;margin:0;overflow-wrap:anywhere}
+#rln span{display:block;margin-top:12px;font:400 20px/1.3 Barlow,sans-serif;color:var(--soft)}
+#reel.hit #rln{animation:up .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{opacity:0;transform:translateY(24px)}}
+.hl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px}
+#revcap{margin-bottom:18px}
+#hard{list-style:none;margin:0;padding:0}
+#hard button{display:grid;grid-template-columns:30px 48px minmax(0,1fr) auto;gap:4px 14px;align-items:center;width:100%;padding:8px 8px 8px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}
+#hard button:hover{background:oklch(.97 .005 var(--h)/.06)}#hard button:focus-visible{outline-offset:-3px}
+#hard .no{font:600 26px/1 var(--big);color:var(--soft);text-align:right}#hard img{width:48px;height:48px;border-radius:6px;object-fit:cover;object-position:50% 12%}
+#hard b{font:600 22px/1.1 var(--big);display:block}#hard .s{font-size:14px;color:var(--soft)}
+#hard .tr{display:flex;flex-wrap:wrap;gap:3px;justify-content:flex-end;max-width:210px}#hard .tr i{width:14px;height:14px;border-radius:3px;background:var(--loss)}#hard .tr i.w{background:var(--win)}
+#day{width:min(900px,calc(100vw - 32px))}#day canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:var(--r);background:var(--deep)}#day label{max-width:300px}
+#rec{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}#rec button{grid-column:span 2}#rec button:nth-child(n+4){grid-column:span 3}#rec button:nth-child(4):last-child{grid-column:1/-1}
+#rec button{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;height:172px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--deep);text-align:left}
+#rec button:hover{border-color:var(--soft)}#rec button:disabled{cursor:default;border-color:var(--line)}
+#rec img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 18%;z-index:-2}
+#rec button::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,var(--deep) 30%,oklch(.125 .01 var(--h)/.25))}
+#rec span{font-size:15px;line-height:1.35}#rec .s{color:var(--soft);font-size:14px}#rec b{font:600 42px/1 var(--big);margin:2px 0 5px}
+#fc b{font-size:42px}
+#stat .fine{font-size:14px;color:var(--soft);margin-top:12px}
+#toast{position:fixed;inset:auto auto 24px 50%;margin:0;border:0;transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:16px;background:var(--ink);color:var(--deep);padding:10px 12px 10px 18px;border-radius:4px;font-weight:600;max-width:calc(100vw - 32px);box-shadow:0 6px 24px #0008}
+#toast button{border:0;background:var(--deep);color:var(--ink);border-radius:3px;min-height:38px;padding:0 12px}
+@media(max-width:960px){.top{gap:6px 12px}.menu button{padding:0 8px;font-size:15px}}
+@media(max-width:900px){.score{grid-template-columns:minmax(0,1fr)}.nums div{flex:1}}
+@media(max-width:760px){
+ .top{gap:2px 14px}.brand{order:1}.menu{order:3;width:100%;justify-content:space-between}.menu button{padding:0;font-size:15px}.ro .menu{justify-content:flex-start}.me{order:2;width:100%;margin:0;flex-direction:row-reverse;justify-content:space-between;font-size:15px}
+ header>.wrap{min-height:min(84vh,680px)}.hero{padding:56px 0 30px}#roles{width:100%}#roles button{flex:1 0 auto;padding-inline:7px;font-size:15px}#roles button span{font-size:13px}.hero .t{font-size:18px}
+ #elo{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}#elo b{font-size:27px}#elo div:last-child{grid-column:1/-1}
+ .score{padding:20px 18px}.nums div{padding-left:14px;margin-left:14px}.nums div:first-child{padding:0;border:0}.nums b{font-size:32px}.score .a b{font-size:50px}#ms li{font-size:13px}
+ .sec{padding-top:46px}#wall{--n:8;--g:5px}
+ nav{position:static}#q,#rs,.seg{flex:1 1 100%}.seg button{flex:1 0 auto;padding:0 5px;font-size:15px}
+ #list{grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:8px}section.l h2{font-size:66px;padding:11px}.c .n{font-size:19px}section.l h2 span{font-size:14px}
+ #champ .pic{height:200px;padding:0 20px 4px}#champ .in{padding:16px 20px 20px}#champ h2{font-size:44px}#champ .k b{font-size:27px}#chg li{grid-template-columns:86px minmax(0,1fr)}#chg li span:last-child{grid-column:2}
+ #hard button{grid-template-columns:22px 44px minmax(0,1fr);gap:4px 10px}#hard img{width:44px;height:44px}#hard .tr{grid-column:3;justify-content:flex-start;max-width:none}
+ #rec{gap:8px}#rec button,#rec button:nth-child(4){grid-column:span 3;height:164px;padding:12px}#rec button:last-child{grid-column:1/-1}#rec b,#fc b{font-size:34px}
+ dialog{padding:20px}.q{grid-template-columns:62px minmax(0,1fr) 112px}table,th{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<header><img id="splash" alt="" crossorigin="anonymous" hidden>
+<div class="wrap"><div class="top"><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--ink)"/><path d="M9 9h14L9 23h14" fill="none" stroke="var(--deep)" stroke-width="3.6"/></svg>A–Z-Challenge</div>
+<div class="menu"><button id="statb">Statistik</button><button class="own" id="posb">Positionen</button><button class="own" id="shareb">Für Freunde</button><button class="own" id="cfg">Einstellungen</button></div>
+<div class="me"><a id="opgg" target="_blank" rel="noopener" hidden>op.gg<svg width="13" height="13" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9l6-6M4 3h5v5" fill="none" stroke="currentColor" stroke-width="2"/></svg></a><span id="rk" title="Aktueller Rang in Solo/Duo" hidden></span><span id="who"></span></div></div>
+<div class="live" id="live" role="status">Verbinde …</div>
+<div class="hero"><p id="kicker">Als Nächstes</p><h1 id="next">…</h1><p class="t" id="title"></p>
+<div id="roles" role="group" aria-label="Position"></div>
+<div class="act" id="act"><button class="btn hot" id="roll"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="4" fill="currentColor"/><g fill="var(--hot)"><circle cx="7.5" cy="7.5" r="2"/><circle cx="16.5" cy="7.5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="7.5" cy="16.5" r="2"/><circle cx="16.5" cy="16.5" r="2"/></g></svg><span id="rollt">Zufalls-Champion</span></button><button class="btn" id="rev" hidden></button><button class="btn" id="drop" hidden>Verwerfen</button><span id="left"></span></div></div></div></header>
+<div class="wrap"><section class="score" aria-label="Fortschritt"><div><div class="a"><b id="sDone">–</b><span>Champions geschafft</span></div><div id="ms"></div></div>
+<div class="nums"><div><b id="sW">–</b><span>Siege</span></div><div><b id="sL">–</b><span>Niederlagen</span></div><div><b id="sR">–</b><span>Siegquote</span></div></div><div id="elo" hidden></div></section>
+<section class="sec" id="last"><div class="hl"><h2>Letzte Spiele</h2><button class="btn own" id="dayb">Tagesrückblick</button></div><div id="games"></div></section>
+<section class="sec"><h2>Von A bis Z</h2><p class="cap">Geschaffte Champions sind farbig. Ein Klick auf einen Buchstaben springt dorthin.</p><div id="wall"></div></section>
+<section class="sec"><h2>Champions</h2><p class="cap">Goldene Karten gibt es für einen Sieg ohne Tod oder einen Sieg nach mindestens zwei Niederlagen.</p></section></div>
+<nav aria-label="Champions filtern"><div class="wrap tools"><input id="q" type="search" placeholder="Champion suchen" aria-label="Champion suchen"><select id="rs" aria-label="Position"></select>
+<div class="seg" id="seg"><button data-f="all" aria-pressed="true">Alle</button><button data-f="open" aria-pressed="false">Offen</button><button data-f="done" aria-pressed="false">Geschafft</button><button data-f="rev" aria-pressed="false" title="Verloren und noch nicht geschafft">Revanche</button></div></div></nav>
+<main class="wrap"><p class="cap" id="revcap" hidden>Diese Champions hast du schon verloren und noch nicht geschafft.</p><div id="list"></div><p class="empty" id="none" hidden>Kein Champion passt zu dieser Auswahl.</p></main>
+<footer class="wrap">Fanprojekt, nicht von Riot Games. Champion-Bilder und Namen gehören Riot Games.</footer>
+<dialog id="share" aria-labelledby="shh"><h2 id="shh">Für Freunde</h2>
+<div id="pub"><div id="pubon"><label for="puburl">Dein Live-Link</label><div class="copy"><input id="puburl" readonly><button class="btn hot" id="pubcopy">Kopieren</button></div><p id="pubst" class="empty"></p><p>Jeder mit dem Link sieht Fortschritt, Spiele, Statistik und deinen Riot-Namen, kann aber nichts ändern.</p></div>
+<p id="puboff">Für diesen Account gibt es noch keinen Live-Link. Wenn du ihn einschaltest, werden Fortschritt, Spiele, Statistik und dein Riot-Name öffentlich im Internet gezeigt.</p>
+<div class="row"><button class="btn" id="pubt"></button></div><h3>Oder als Datei</h3></div>
+<p>Die Datei zeigt den Stand von jetzt und lässt sich zum Beispiel über Discord verschicken. Auch darin kann niemand etwas ändern.</p>
+<div class="row"><button class="btn l" id="sharex">Schließen</button><a class="btn" href="/freunde" target="_blank">Ansehen</a><a class="btn" href="/freunde/datei" download>Datei speichern</a></div></dialog>
+<dialog id="dlg"><form id="form"><h2>Einstellungen</h2>
+<label>Champion automatisch abhaken<select id="rule"><option value="win">nur nach einem Sieg</option><option value="played">nach jedem Spiel, auch bei Niederlage</option></select></label>
+<label>Diese Spiele zählen<select id="modes"><option value="rift">Kluft der Beschwörer</option><option value="all">Alle Modi, auch ARAM</option></select></label>
+<label>Neuwürfe pro Spiel<select id="rerolls"><option value="0">keiner, der erste Wurf gilt</option><option value="1">1 Neuwurf</option><option value="2">2 Neuwürfe</option><option value="3">3 Neuwürfe</option><option value="">unbegrenzt</option></select></label>
+<label>Spiele zählen ab<input id="start" type="datetime-local" required></label>
+<div class="row"><button type="button" class="btn l" id="reset">Neu beginnen</button><button type="button" class="btn" id="cancel">Abbrechen</button><button class="btn hot">Speichern</button></div>
+<div id="bak"><h3>Sicherung</h3><p>Der Tracker sichert deinen Fortschritt jeden Tag von selbst und hebt 30 Tage auf. Lade ab und zu eine Kopie herunter, falls dem Ordner oder PC etwas passiert.</p>
+<label>Stand zurückholen<select id="baks"></select></label><div class="row"><button type="button" class="btn" id="bakr">Wiederherstellen</button><a class="btn" href="/sicherung/datei" download>Herunterladen</a><button type="button" class="btn" id="bakf">Aus Datei laden</button><input type="file" id="baki" accept=".json,application/json" hidden></div></div></form></dialog>
+<dialog id="pos" aria-labelledby="posh"><h2 id="posh">Positionen</h2><p>Der Würfel und die Reiter richten sich nach dieser Liste. Deine Änderungen gelten sofort und für alle deine Accounts.</p>
+<div class="bar"><input id="posq" type="search" placeholder="Champion suchen" aria-label="Champion suchen"><select id="posf" aria-label="Liste filtern"></select></div><div id="posl"></div>
+<div class="row"><button class="btn l" id="posr">Alle zurücksetzen</button><button class="btn hot" id="posx">Fertig</button></div></dialog>
+<dialog id="party" aria-labelledby="pth"><div id="pim"></div><canvas id="pcv"></canvas><div class="in"><div id="pbig" aria-hidden="true"></div><h2 id="pth"></h2><p id="ptx"></p><button class="btn hot" id="pok">Weiter</button></div></dialog>
+<dialog id="reel" aria-label="Würfel"><p id="rlk"></p><div id="rlw" aria-hidden="true"><div id="rls"></div></div><h2 id="rln" role="status"></h2></dialog>
+<dialog id="stat" aria-labelledby="sth"><div class="hd"><h2 id="sth">Statistik</h2><button class="btn" id="statx">Schließen</button></div><div id="statc"></div></dialog>
+<dialog id="rank" aria-labelledby="rkh"><form id="rkf"><h2 id="rkh">Startrang</h2><p style="margin-bottom:18px">Dein Rang in Solo/Duo, als du die Challenge begonnen hast.</p>
+<label>Rang<select id="rkt"></select></label><label id="rkdl">Division<select id="rkd"><option>IV</option><option>III</option><option>II</option><option>I</option></select></label><label id="rkll">LP<input id="rkl" type="number" min="0" max="100" step="1" required></label>
+<div class="row"><button type="button" class="btn l" id="rkx">Abbrechen</button><button class="btn hot">Speichern</button></div></form></dialog>
+<dialog id="champ" aria-labelledby="chn"><div class="pic"><img id="chi" alt=""><h2 id="chn"></h2><p id="cht"></p></div><div class="in"><p id="chst"></p><div class="k" id="chk"></div><p id="chp"></p><h3>Spiele</h3><ul id="chg"></ul>
+<div class="row"><button class="btn l" id="chx">Schließen</button><button class="btn own" id="chb"></button></div></div></dialog>
+<dialog id="day" aria-labelledby="dayh"><h2 id="dayh">Tagesrückblick</h2><label>Tag<select id="days"></select></label><canvas id="dayc" width="1600" height="900" role="img"></canvas>
+<div class="row"><button class="btn l" id="dayx">Schließen</button><button class="btn" id="dayd">Herunterladen</button><button class="btn hot" id="dayk">Bild kopieren</button></div></dialog>
+<div id="toast" popover="manual" role="status" hidden><span></span><button>Rückgängig</button></div>
+<script>window.AZ_SHARE={"stamp": 1798239202649, "state": {"champs": {"version": "16.24.1", "list": [{"key": "266", "id": "Aatrox", "name": "Aatrox", "title": "Die Klinge der Düsteren", "img": ["champion0.png", 0, 0]}, {"key": "103", "id": "Ahri", "name": "Ahri", "title": "die neunschwänzige Füchsin", "img": ["champion0.png", 1, 0]}, {"key": "84", "id": "Akali", "name": "Akali", "title": "die rebellische Assassine", "img": ["champion0.png", 2, 0]}, {"key": "166", "id": "Akshan", "name": "Akshan", "title": "der rebellische Wächter", "img": ["champion0.png", 3, 0]}, {"key": "12", "id": "Alistar", "name": "Alistar", "title": "der Minotaurus", "img": ["champion0.png", 4, 0]}, {"key": "799", "id": "Ambessa", "name": "Ambessa", "title": "Matriarchin des Krieges", "img": ["champion0.png", 5, 0]}, {"key": "32", "id": "Amumu", "name": "Amumu", "title": "die traurige Mumie", "img": ["champion0.png", 6, 0]}, {"key": "34", "id": "Anivia", "name": "Anivia", "title": "der Kryophönix", "img": ["champion0.png", 7, 0]}, {"key": "1", "id": "Annie", "name": "Annie", "title": "das Kind der Finsternis", "img": ["champion0.png", 8, 0]}, {"key": "523", "id": "Aphelios", "name": "Aphelios", "title": "die Waffe der Lunari", "img": ["champion0.png", 9, 0]}, {"key": "22", "id": "Ashe", "name": "Ashe", "title": "die Frostbogenschützin", "img": ["champion0.png", 0, 1]}, {"key": "136", "id": "AurelionSol", "name": "Aurelion Sol", "title": "der Sternenschmied", "img": ["champion0.png", 1, 1]}, {"key": "893", "id": "Aurora", "name": "Aurora", "title": "die Hexe zwischen den Welten", "img": ["champion0.png", 2, 1]}, {"key": "268", "id": "Azir", "name": "Azir", "title": "der Imperator des Sandes", "img": ["champion0.png", 3, 1]}, {"key": "432", "id": "Bard", "name": "Bard", "title": "der wandelnde Beschützer", "img": ["champion0.png", 4, 1]}, {"key": "200", "id": "Belveth", "name": "Bel'Veth", "title": "die Kaiserin der Leere", "img": ["champion0.png", 5, 1]}, {"key": "53", "id": "Blitzcrank", "name": "Blitzcrank", "title": "der große Dampfgolem", "img": ["champion0.png", 6, 1]}, {"key": "63", "id": "Brand", "name": "Brand", "title": "die brennende Vergeltung", "img": ["champion0.png", 7, 1]}, {"key": "201", "id": "Braum", "name": "Braum", "title": "das Herz Freljords", "img": ["champion0.png", 8, 1]}, {"key": "233", "id": "Briar", "name": "Briar", "title": "der gebändigte Hunger", "img": ["champion0.png", 9, 1]}, {"key": "51", "id": "Caitlyn", "name": "Caitlyn", "title": "der Sheriff von Piltover", "img": ["champion0.png", 0, 2]}, {"key": "164", "id": "Camille", "name": "Camille", "title": "der stählerne Schatten", "img": ["champion0.png", 1, 2]}, {"key": "69", "id": "Cassiopeia", "name": "Cassiopeia", "title": "die Umarmung der Schlange", "img": ["champion0.png", 2, 2]}, {"key": "31", "id": "Chogath", "name": "Cho'Gath", "title": "der Schrecken der Leere", "img": ["champion0.png", 3, 2]}, {"key": "42", "id": "Corki", "name": "Corki", "title": "der kühne Bombenschütze", "img": ["champion0.png", 4, 2]}, {"key": "122", "id": "Darius", "name": "Darius", "title": "die Hand von Noxus", "img": ["champion0.png", 5, 2]}, {"key": "131", "id": "Diana", "name": "Diana", "title": "der Hohn des Mondes", "img": ["champion0.png", 6, 2]}, {"key": "119", "id": "Draven", "name": "Draven", "title": "der ruhmreiche Scharfrichter", "img": ["champion0.png", 7, 2]}, {"key": "36", "id": "DrMundo", "name": "Dr. Mundo", "title": "der Irre von Zhaun", "img": ["champion0.png", 8, 2]}, {"key": "245", "id": "Ekko", "name": "Ekko", "title": "der Zeitbrecher", "img": ["champion0.png", 9, 2]}, {"key": "60", "id": "Elise", "name": "Elise", "title": "die Spinnenkönigin", "img": ["champion1.png", 0, 0]}, {"key": "28", "id": "Evelynn", "name": "Evelynn", "title": "Umarmung der Qual", "img": ["champion1.png", 1, 0]}, {"key": "81", "id": "Ezreal", "name": "Ezreal", "title": "der verwegene Forscher", "img": ["champion1.png", 2, 0]}, {"key": "9", "id": "Fiddlesticks", "name": "Fiddlesticks", "title": "das uralte Unheil", "img": ["champion1.png", 3, 0]}, {"key": "114", "id": "Fiora", "name": "Fiora", "title": "die große Duellantin", "img": ["champion1.png", 4, 0]}, {"key": "105", "id": "Fizz", "name": "Fizz", "title": "der Gezeitentäuscher", "img": ["champion1.png", 5, 0]}, {"key": "3", "id": "Galio", "name": "Galio", "title": "der Koloss", "img": ["champion1.png", 6, 0]}, {"key": "41", "id": "Gangplank", "name": "Gangplank", "title": "die Salzwassergeißel", "img": ["champion1.png", 7, 0]}, {"key": "86", "id": "Garen", "name": "Garen", "title": "die Macht von Demacia", "img": ["champion1.png", 8, 0]}, {"key": "150", "id": "Gnar", "name": "Gnar", "title": "das fehlende Bindeglied", "img": ["champion1.png", 9, 0]}, {"key": "79", "id": "Gragas", "name": "Gragas", "title": "der Unruhestifter", "img": ["champion1.png", 0, 1]}, {"key": "104", "id": "Graves", "name": "Graves", "title": "der Gesetzlose", "img": ["champion1.png", 1, 1]}, {"key": "887", "id": "Gwen", "name": "Gwen", "title": "Die begnadete Näherin", "img": ["champion1.png", 2, 1]}, {"key": "120", "id": "Hecarim", "name": "Hecarim", "title": "der Schatten des Krieges", "img": ["champion1.png", 3, 1]}, {"key": "74", "id": "Heimerdinger", "name": "Heimerdinger", "title": "der verehrte Erfinder", "img": ["champion1.png", 4, 1]}, {"key": "910", "id": "Hwei", "name": "Hwei", "title": "der Visionär", "img": ["champion1.png", 5, 1]}, {"key": "420", "id": "Illaoi", "name": "Illaoi", "title": "die Krakenpriesterin", "img": ["champion1.png", 6, 1]}, {"key": "39", "id": "Irelia", "name": "Irelia", "title": "die Klingentänzerin", "img": ["champion1.png", 7, 1]}, {"key": "427", "id": "Ivern", "name": "Ivern", "title": "der Hüter der Haine", "img": ["champion1.png", 8, 1]}, {"key": "40", "id": "Janna", "name": "Janna", "title": "die Wut des Sturms", "img": ["champion1.png", 9, 1]}, {"key": "59", "id": "JarvanIV", "name": "Jarvan IV.", "title": "das Vorbild von Demacia", "img": ["champion1.png", 0, 2]}, {"key": "24", "id": "Jax", "name": "Jax", "title": "der Großmeister der Waffen", "img": ["champion1.png", 1, 2]}, {"key": "126", "id": "Jayce", "name": "Jayce", "title": "der Verteidiger von Morgen", "img": ["champion1.png", 2, 2]}, {"key": "202", "id": "Jhin", "name": "Jhin", "title": "der Virtuose", "img": ["champion1.png", 3, 2]}, {"key": "222", "id": "Jinx", "name": "Jinx", "title": "die Schießwütige", "img": ["champion1.png", 4, 2]}, {"key": "145", "id": "Kaisa", "name": "Kai'Sa", "title": "Tochter der Leere", "img": ["champion1.png", 5, 2]}, {"key": "429", "id": "Kalista", "name": "Kalista", "title": "der Speer der Rache", "img": ["champion1.png", 6, 2]}, {"key": "43", "id": "Karma", "name": "Karma", "title": "die Erleuchtete", "img": ["champion1.png", 7, 2]}, {"key": "30", "id": "Karthus", "name": "Karthus", "title": "der Todessänger", "img": ["champion1.png", 8, 2]}, {"key": "38", "id": "Kassadin", "name": "Kassadin", "title": "der Leerengänger", "img": ["champion1.png", 9, 2]}, {"key": "55", "id": "Katarina", "name": "Katarina", "title": "die unheimliche Klinge", "img": ["champion2.png", 0, 0]}, {"key": "10", "id": "Kayle", "name": "Kayle", "title": "die Rechtschaffene", "img": ["champion2.png", 1, 0]}, {"key": "141", "id": "Kayn", "name": "Kayn", "title": "der Schatten des Todes", "img": ["champion2.png", 2, 0]}, {"key": "85", "id": "Kennen", "name": "Kennen", "title": "das Herz des Sturms", "img": ["champion2.png", 3, 0]}, {"key": "121", "id": "Khazix", "name": "Kha'Zix", "title": "Räuber der Leere", "img": ["champion2.png", 4, 0]}, {"key": "203", "id": "Kindred", "name": "Kindred", "title": "die ewigen Jäger", "img": ["champion2.png", 5, 0]}, {"key": "240", "id": "Kled", "name": "Kled", "title": "der übellaunige Streiter", "img": ["champion2.png", 6, 0]}, {"key": "96", "id": "KogMaw", "name": "Kog'Maw", "title": "der Schlund des Abgrunds", "img": ["champion2.png", 7, 0]}, {"key": "897", "id": "KSante", "name": "K'Sante", "title": "der Stolz von Nazumah", "img": ["champion2.png", 8, 0]}, {"key": "7", "id": "Leblanc", "name": "LeBlanc", "title": "die Täuscherin", "img": ["champion2.png", 9, 0]}, {"key": "64", "id": "LeeSin", "name": "Lee Sin", "title": "der blinde Mönch", "img": ["champion2.png", 0, 1]}, {"key": "89", "id": "Leona", "name": "Leona", "title": "der strahlende Sonnenaufgang", "img": ["champion2.png", 1, 1]}, {"key": "876", "id": "Lillia", "name": "Lillia", "title": "die scheue Blüte", "img": ["champion2.png", 2, 1]}, {"key": "127", "id": "Lissandra", "name": "Lissandra", "title": "die Eishexe", "img": ["champion2.png", 3, 1]}, {"key": "805", "id": "Locke", "name": "Locke", "title": "der aschfahle Exorzist", "img": ["champion2.png", 4, 1]}, {"key": "236", "id": "Lucian", "name": "Lucian", "title": "der Läuterer", "img": ["champion2.png", 5, 1]}, {"key": "117", "id": "Lulu", "name": "Lulu", "title": "die Zauberin der Fae", "img": ["champion2.png", 6, 1]}, {"key": "99", "id": "Lux", "name": "Lux", "title": "die Lady des Lichts", "img": ["champion2.png", 7, 1]}, {"key": "54", "id": "Malphite", "name": "Malphite", "title": "der Splitter des Monolithen", "img": ["champion2.png", 8, 1]}, {"key": "90", "id": "Malzahar", "name": "Malzahar", "title": "der Prophet der Leere", "img": ["champion2.png", 9, 1]}, {"key": "57", "id": "Maokai", "name": "Maokai", "title": "der verdorbene Baumriese", "img": ["champion2.png", 0, 2]}, {"key": "11", "id": "MasterYi", "name": "Master Yi", "title": "der Wuju-Schwertkämpfer", "img": ["champion2.png", 1, 2]}, {"key": "800", "id": "Mel", "name": "Mel", "title": "das Spiegelbild der Seele", "img": ["champion2.png", 2, 2]}, {"key": "902", "id": "Milio", "name": "Milio", "title": "Die schützende Flamme", "img": ["champion2.png", 3, 2]}, {"key": "21", "id": "MissFortune", "name": "Miss Fortune", "title": "die Kopfgeldjägerin", "img": ["champion2.png", 4, 2]}, {"key": "82", "id": "Mordekaiser", "name": "Mordekaiser", "title": "der eiserne Albtraum", "img": ["champion2.png", 6, 2]}, {"key": "25", "id": "Morgana", "name": "Morgana", "title": "die Gefallene", "img": ["champion2.png", 7, 2]}, {"key": "950", "id": "Naafiri", "name": "Naafiri", "title": "der Hund der hundert Bisse", "img": ["champion2.png", 8, 2]}, {"key": "267", "id": "Nami", "name": "Nami", "title": "die Gezeitenruferin", "img": ["champion2.png", 9, 2]}, {"key": "75", "id": "Nasus", "name": "Nasus", "title": "der Bewahrer des Sandes", "img": ["champion3.png", 0, 0]}, {"key": "111", "id": "Nautilus", "name": "Nautilus", "title": "der Titan der Tiefen", "img": ["champion3.png", 1, 0]}, {"key": "518", "id": "Neeko", "name": "Neeko", "title": "das wissbegierige Chamäleon", "img": ["champion3.png", 2, 0]}, {"key": "76", "id": "Nidalee", "name": "Nidalee", "title": "die bestialische Jägerin", "img": ["champion3.png", 3, 0]}, {"key": "895", "id": "Nilah", "name": "Nilah", "title": "die ungezügelte Freude", "img": ["champion3.png", 4, 0]}, {"key": "56", "id": "Nocturne", "name": "Nocturne", "title": "der ewige Albtraum", "img": ["champion3.png", 5, 0]}, {"key": "20", "id": "Nunu", "name": "Nunu & Willump", "title": "der Junge und sein Yeti", "img": ["champion3.png", 6, 0]}, {"key": "2", "id": "Olaf", "name": "Olaf", "title": "der Berserker", "img": ["champion3.png", 7, 0]}, {"key": "61", "id": "Orianna", "name": "Orianna", "title": "die Aufziehpuppe", "img": ["champion3.png", 8, 0]}, {"key": "516", "id": "Ornn", "name": "Ornn", "title": "der Gott der Vulkanschmiede", "img": ["champion3.png", 9, 0]}, {"key": "80", "id": "Pantheon", "name": "Pantheon", "title": "der unbeugsame Speer", "img": ["champion3.png", 0, 1]}, {"key": "78", "id": "Poppy", "name": "Poppy", "title": "die Hüterin des Hammers", "img": ["champion3.png", 1, 1]}, {"key": "555", "id": "Pyke", "name": "Pyke", "title": "der Schlitzer vom Bluthafen", "img": ["champion3.png", 2, 1]}, {"key": "246", "id": "Qiyana", "name": "Qiyana", "title": "Gebieterin der Elemente", "img": ["champion3.png", 3, 1]}, {"key": "133", "id": "Quinn", "name": "Quinn", "title": "Demacias Schwingen", "img": ["champion3.png", 4, 1]}, {"key": "497", "id": "Rakan", "name": "Rakan", "title": "der Publikumsliebling", "img": ["champion3.png", 5, 1]}, {"key": "33", "id": "Rammus", "name": "Rammus", "title": "das Panzergürteltier", "img": ["champion3.png", 6, 1]}, {"key": "421", "id": "RekSai", "name": "Rek'Sai", "title": "die Leerenwühlerin", "img": ["champion3.png", 7, 1]}, {"key": "526", "id": "Rell", "name": "Rell", "title": "die eiserne Jungfrau", "img": ["champion3.png", 8, 1]}, {"key": "888", "id": "Renata", "name": "Renata Glasc", "title": "die Chem-Baronin", "img": ["champion3.png", 9, 1]}, {"key": "58", "id": "Renekton", "name": "Renekton", "title": "der Schlächter des Sandes", "img": ["champion3.png", 0, 2]}, {"key": "107", "id": "Rengar", "name": "Rengar", "title": "der stolze Jäger", "img": ["champion3.png", 1, 2]}, {"key": "92", "id": "Riven", "name": "Riven", "title": "die Verbannte", "img": ["champion3.png", 2, 2]}, {"key": "68", "id": "Rumble", "name": "Rumble", "title": "die mechanisierte Bedrohung", "img": ["champion3.png", 3, 2]}, {"key": "13", "id": "Ryze", "name": "Ryze", "title": "der Runenmagier", "img": ["champion3.png", 4, 2]}, {"key": "360", "id": "Samira", "name": "Samira", "title": "die Wüstenrose", "img": ["champion3.png", 5, 2]}, {"key": "113", "id": "Sejuani", "name": "Sejuani", "title": "Zorn des Nordens", "img": ["champion3.png", 6, 2]}, {"key": "235", "id": "Senna", "name": "Senna", "title": "die Erlöserin", "img": ["champion3.png", 7, 2]}, {"key": "147", "id": "Seraphine", "name": "Seraphine", "title": "das verträumte Goldkehlchen", "img": ["champion3.png", 8, 2]}, {"key": "875", "id": "Sett", "name": "Sett", "title": "der Boss", "img": ["champion3.png", 9, 2]}, {"key": "35", "id": "Shaco", "name": "Shaco", "title": "der dunkle Hofnarr", "img": ["champion4.png", 0, 0]}, {"key": "98", "id": "Shen", "name": "Shen", "title": "das Auge des Zwielichts", "img": ["champion4.png", 1, 0]}, {"key": "102", "id": "Shyvana", "name": "Shyvana", "title": "der Halbdrache", "img": ["champion4.png", 2, 0]}, {"key": "27", "id": "Singed", "name": "Singed", "title": "der verrückte Chemiker", "img": ["champion4.png", 3, 0]}, {"key": "14", "id": "Sion", "name": "Sion", "title": "der untote Moloch", "img": ["champion4.png", 4, 0]}, {"key": "15", "id": "Sivir", "name": "Sivir", "title": "die Kampfmeisterin", "img": ["champion4.png", 5, 0]}, {"key": "72", "id": "Skarner", "name": "Skarner", "title": "der Urherrscher", "img": ["champion4.png", 6, 0]}, {"key": "901", "id": "Smolder", "name": "Smolder", "title": "der feurige Welpling", "img": ["champion4.png", 7, 0]}, {"key": "37", "id": "Sona", "name": "Sona", "title": "die Virtuosin", "img": ["champion4.png", 8, 0]}, {"key": "16", "id": "Soraka", "name": "Soraka", "title": "das Sternenkind", "img": ["champion4.png", 9, 0]}, {"key": "50", "id": "Swain", "name": "Swain", "title": "der noxianische Großgeneral", "img": ["champion4.png", 0, 1]}, {"key": "517", "id": "Sylas", "name": "Sylas", "title": "Sprenger der Ketten", "img": ["champion4.png", 1, 1]}, {"key": "134", "id": "Syndra", "name": "Syndra", "title": "die dunkle Herrscherin", "img": ["champion4.png", 2, 1]}, {"key": "223", "id": "TahmKench", "name": "Tahm Kench", "title": "Der König des Flusses", "img": ["champion4.png", 3, 1]}, {"key": "163", "id": "Taliyah", "name": "Taliyah", "title": "die Felsenweberin", "img": ["champion4.png", 4, 1]}, {"key": "91", "id": "Talon", "name": "Talon", "title": "der Klingenschatten", "img": ["champion4.png", 5, 1]}, {"key": "44", "id": "Taric", "name": "Taric", "title": "der Schild von Valoran", "img": ["champion4.png", 6, 1]}, {"key": "17", "id": "Teemo", "name": "Teemo", "title": "der flinke Späher", "img": ["champion4.png", 7, 1]}, {"key": "412", "id": "Thresh", "name": "Thresh", "title": "der Kettenwächter", "img": ["champion4.png", 8, 1]}, {"key": "18", "id": "Tristana", "name": "Tristana", "title": "die Yordle-Schützin", "img": ["champion4.png", 9, 1]}, {"key": "48", "id": "Trundle", "name": "Trundle", "title": "der Trollkönig", "img": ["champion4.png", 0, 2]}, {"key": "23", "id": "Tryndamere", "name": "Tryndamere", "title": "der Barbarenkönig", "img": ["champion4.png", 1, 2]}, {"key": "4", "id": "TwistedFate", "name": "Twisted Fate", "title": "der Meister der Karten", "img": ["champion4.png", 2, 2]}, {"key": "29", "id": "Twitch", "name": "Twitch", "title": "die Seuchenratte", "img": ["champion4.png", 3, 2]}, {"key": "77", "id": "Udyr", "name": "Udyr", "title": "der Geistwanderer", "img": ["champion4.png", 4, 2]}, {"key": "6", "id": "Urgot", "name": "Urgot", "title": "der Chemtech-Terror", "img": ["champion4.png", 5, 2]}, {"key": "110", "id": "Varus", "name": "Varus", "title": "der Pfeil der Vergeltung", "img": ["champion4.png", 6, 2]}, {"key": "67", "id": "Vayne", "name": "Vayne", "title": "die Jägerin der Nacht", "img": ["champion4.png", 7, 2]}, {"key": "45", "id": "Veigar", "name": "Veigar", "title": "der kleine Meister des Bösen", "img": ["champion4.png", 8, 2]}, {"key": "161", "id": "Velkoz", "name": "Vel'Koz", "title": "das Auge der Leere", "img": ["champion4.png", 9, 2]}, {"key": "711", "id": "Vex", "name": "Vex", "title": "die Schwarzseherin", "img": ["champion5.png", 0, 0]}, {"key": "254", "id": "Vi", "name": "Vi", "title": "Piltovers Vollstreckerin", "img": ["champion5.png", 1, 0]}, {"key": "234", "id": "Viego", "name": "Viego", "title": "der gestürzte König", "img": ["champion5.png", 2, 0]}, {"key": "112", "id": "Viktor", "name": "Viktor", "title": "Der Herold des Arcane", "img": ["champion5.png", 3, 0]}, {"key": "8", "id": "Vladimir", "name": "Vladimir", "title": "der blutrote Schnitter", "img": ["champion5.png", 4, 0]}, {"key": "106", "id": "Volibear", "name": "Volibear", "title": "der unerbittliche Sturm", "img": ["champion5.png", 5, 0]}, {"key": "19", "id": "Warwick", "name": "Warwick", "title": "Zhauns entfesselter Zorn", "img": ["champion5.png", 6, 0]}, {"key": "62", "id": "MonkeyKing", "name": "Wukong", "title": "der Affenkönig", "img": ["champion2.png", 5, 2]}, {"key": "498", "id": "Xayah", "name": "Xayah", "title": "die Rebellin", "img": ["champion5.png", 7, 0]}, {"key": "101", "id": "Xerath", "name": "Xerath", "title": "der aufgestiegene Magier", "img": ["champion5.png", 8, 0]}, {"key": "5", "id": "XinZhao", "name": "Xin Zhao", "title": "der Seneschall von Demacia", "img": ["champion5.png", 9, 0]}, {"key": "157", "id": "Yasuo", "name": "Yasuo", "title": "der entehrte Krieger", "img": ["champion5.png", 0, 1]}, {"key": "777", "id": "Yone", "name": "Yone", "title": "der unvergessene Krieger", "img": ["champion5.png", 1, 1]}, {"key": "83", "id": "Yorick", "name": "Yorick", "title": "der Hirte der verlorenen Seelen", "img": ["champion5.png", 2, 1]}, {"key": "804", "id": "Yunara", "name": "Yunara", "title": "der unerschütterliche Glaube", "img": ["champion5.png", 3, 1]}, {"key": "350", "id": "Yuumi", "name": "Yuumi", "title": "die magische Katze", "img": ["champion5.png", 4, 1]}, {"key": "904", "id": "Zaahen", "name": "Zaahen", "title": "Der Ungespaltene", "img": ["champion5.png", 5, 1]}, {"key": "154", "id": "Zac", "name": "Zac", "title": "die Geheimwaffe", "img": ["champion5.png", 6, 1]}, {"key": "238", "id": "Zed", "name": "Zed", "title": "der Meister der Schatten", "img": ["champion5.png", 7, 1]}, {"key": "221", "id": "Zeri", "name": "Zeri", "title": "Der Funke von Zhaun", "img": ["champion5.png", 8, 1]}, {"key": "115", "id": "Ziggs", "name": "Ziggs", "title": "der Hexplosions-Experte", "img": ["champion5.png", 9, 1]}, {"key": "26", "id": "Zilean", "name": "Zilean", "title": "der Zeitwächter", "img": ["champion5.png", 0, 2]}, {"key": "142", "id": "Zoe", "name": "Zoe", "title": "der Aspekt des Zwielichts", "img": ["champion5.png", 1, 2]}, {"key": "143", "id": "Zyra", "name": "Zyra", "title": "die Gebieterin der Dornen", "img": ["champion5.png", 2, 2]}]}, "roles": {"1": ["MIDDLE", "UTILITY"], "10": ["MIDDLE", "TOP"], "101": ["MIDDLE", "UTILITY"], "102": ["JUNGLE"], "103": ["MIDDLE"], "104": ["JUNGLE"], "105": ["MIDDLE"], "106": ["TOP"], "107": ["JUNGLE"], "11": ["JUNGLE"], "110": ["BOTTOM", "TOP"], "111": ["UTILITY"], "112": ["BOTTOM", "MIDDLE"], "113": ["JUNGLE"], "114": ["TOP"], "115": ["MIDDLE", "UTILITY"], "117": ["UTILITY"], "119": ["BOTTOM"], "12": ["UTILITY"], "120": ["JUNGLE"], "121": ["JUNGLE"], "122": ["TOP"], "126": ["JUNGLE", "TOP"], "127": ["MIDDLE"], "13": ["MIDDLE", "TOP"], "131": ["JUNGLE"], "133": ["TOP", "MIDDLE"], "134": ["MIDDLE"], "136": ["BOTTOM", "MIDDLE"], "14": ["MIDDLE", "TOP"], "141": ["JUNGLE"], "142": ["MIDDLE", "UTILITY"], "143": ["JUNGLE", "UTILITY"], "145": ["BOTTOM"], "147": ["UTILITY"], "15": ["BOTTOM"], "150": ["TOP"], "154": ["JUNGLE"], "157": ["BOTTOM", "MIDDLE", "TOP"], "16": ["UTILITY"], "161": ["MIDDLE", "UTILITY"], "163": ["JUNGLE", "MIDDLE"], "164": ["TOP"], "166": ["MIDDLE"], "17": ["TOP"], "18": ["BOTTOM"], "19": ["JUNGLE", "TOP"], "2": ["JUNGLE", "TOP"], "20": ["JUNGLE"], "200": ["JUNGLE"], "201": ["UTILITY"], "202": ["BOTTOM"], "203": ["JUNGLE"], "21": ["BOTTOM"], "22": ["BOTTOM", "UTILITY"], "221": ["BOTTOM"], "222": ["BOTTOM"], "223": ["TOP", "UTILITY"], "23": ["TOP"], "233": ["JUNGLE"], "234": ["JUNGLE"], "235": ["UTILITY"], "236": ["BOTTOM"], "238": ["JUNGLE", "MIDDLE"], "24": ["TOP"], "240": ["TOP"], "245": ["JUNGLE", "MIDDLE"], "246": ["JUNGLE", "MIDDLE"], "25": ["UTILITY"], "254": ["JUNGLE"], "26": ["UTILITY"], "266": ["TOP"], "267": ["UTILITY"], "268": ["MIDDLE"], "27": ["TOP"], "28": ["JUNGLE"], "29": ["BOTTOM"], "3": ["MIDDLE", "UTILITY"], "30": ["JUNGLE"], "31": ["TOP"], "32": ["JUNGLE"], "33": ["JUNGLE"], "34": ["MIDDLE", "TOP", "UTILITY"], "35": ["JUNGLE", "UTILITY"], "350": ["UTILITY"], "36": ["TOP"], "360": ["BOTTOM"], "37": ["UTILITY"], "38": ["MIDDLE"], "39": ["MIDDLE", "TOP"], "4": ["MIDDLE"], "40": ["UTILITY"], "41": ["TOP"], "412": ["UTILITY"], "42": ["BOTTOM"], "420": ["TOP"], "421": ["JUNGLE"], "427": ["JUNGLE"], "429": ["BOTTOM", "TOP"], "43": ["UTILITY"], "432": ["UTILITY"], "44": ["UTILITY"], "45": ["BOTTOM", "MIDDLE"], "48": ["TOP"], "497": ["UTILITY"], "498": ["BOTTOM"], "5": ["JUNGLE"], "50": ["MIDDLE", "UTILITY"], "51": ["BOTTOM"], "516": ["TOP"], "517": ["JUNGLE", "MIDDLE"], "518": ["MIDDLE", "UTILITY"], "523": ["BOTTOM"], "526": ["UTILITY"], "53": ["UTILITY"], "54": ["TOP", "MIDDLE"], "55": ["MIDDLE"], "555": ["UTILITY"], "56": ["JUNGLE"], "57": ["JUNGLE", "TOP", "UTILITY"], "58": ["TOP"], "59": ["JUNGLE"], "6": ["TOP"], "60": ["JUNGLE", "UTILITY"], "61": ["MIDDLE"], "62": ["JUNGLE", "TOP"], "63": ["MIDDLE", "UTILITY"], "64": ["JUNGLE"], "66602": ["BOTTOM", "MIDDLE", "TOP"], "66608": ["BOTTOM", "TOP"], "66614": ["BOTTOM", "TOP"], "66617": ["BOTTOM", "MIDDLE", "TOP"], "66619": ["BOTTOM", "TOP"], "67": ["BOTTOM"], "68": ["TOP"], "69": ["BOTTOM", "MIDDLE", "TOP"], "7": ["MIDDLE", "UTILITY"], "711": ["MIDDLE"], "72": ["JUNGLE"], "74": ["MIDDLE", "TOP"], "75": ["JUNGLE", "TOP"], "76": ["JUNGLE"], "77": ["JUNGLE", "TOP"], "777": ["MIDDLE", "TOP"], "78": ["TOP", "UTILITY"], "79": ["JUNGLE", "MIDDLE", "TOP"], "799": ["TOP"], "8": ["MIDDLE", "TOP"], "80": ["TOP", "UTILITY"], "800": ["BOTTOM", "MIDDLE", "UTILITY"], "804": ["BOTTOM"], "805": ["MIDDLE"], "81": ["BOTTOM", "MIDDLE"], "82": ["TOP"], "83": ["TOP"], "84": ["MIDDLE", "TOP"], "85": ["MIDDLE", "TOP"], "86": ["TOP"], "875": ["TOP"], "876": ["JUNGLE"], "887": ["TOP"], "888": ["UTILITY"], "89": ["UTILITY"], "893": ["MIDDLE", "TOP"], "895": ["BOTTOM"], "897": ["TOP"], "9": ["JUNGLE"], "90": ["MIDDLE"], "901": ["BOTTOM"], "902": ["UTILITY"], "904": ["TOP"], "91": ["JUNGLE", "MIDDLE"], "910": ["MIDDLE"], "92": ["MIDDLE", "TOP"], "950": ["JUNGLE", "MIDDLE"], "96": ["BOTTOM", "MIDDLE"], "98": ["JUNGLE", "TOP", "UTILITY"], "99": ["MIDDLE", "UTILITY"]}, "record": {"126": [1, 0], "51": [1, 0], "222": [0, 1], "245": [1, 0], "131": [1, 0], "9": [0, 1], "6": [0, 1], "89": [0, 1], "106": [0, 1], "350": [1, 0], "420": [0, 1], "31": [1, 0], "777": [0, 1], "74": [1, 0], "164": [1, 0], "59": [0, 1], "412": [1, 0], "43": [0, 1], "897": [1, 0], "157": [0, 1], "32": [1, 1], "432": [0, 2], "62": [1, 0], "134": [0, 1], "28": [0, 1], "22": [1, 1], "58": [0, 1], "2": [1, 0], "902": [0, 2], "82": [1, 0], "497": [1, 0], "202": [0, 1], "75": [1, 0], "85": [0, 1], "799": [1, 0], "24": [1, 0], "64": [1, 0], "60": [1, 0], "78": [1, 0], "83": [1, 0], "39": [0, 1], "99": [1, 0], "57": [0, 1], "516": [0, 1], "267": [0, 1], "40": [1, 0], "16": [1, 0], "114": [1, 0], "5": [1, 0], "98": [1, 0], "68": [1, 0], "17": [1, 0], "34": [1, 0], "122": [1, 0], "235": [0, 1], "79": [1, 0], "201": [1, 0], "103": [0, 1], "19": [0, 1], "12": [1, 0], "37": [1, 0]}, "done": {"126": "game", "51": "game", "245": "game", "131": "game", "350": "game", "31": "game", "74": "game", "164": "game", "412": "game", "897": "game", "32": "game", "62": "game", "22": "game", "2": "game", "82": "game", "497": "game", "75": "game", "799": "game", "24": "game", "64": "game", "60": "game", "78": "game", "83": "game", "99": "game", "40": "game", "16": "game", "114": "game", "5": "game", "98": "game", "68": "game", "17": "game", "34": "game", "122": "game", "79": "game", "201": "game", "12": "game", "37": "game"}, "pick": {"key": "58", "role": "TOP", "ts": 1798236764971}, "rank": {"start": {"tier": "GOLD", "div": "IV", "lp": 47}, "now": {"tier": "PLATINUM", "div": "III", "lp": 76}}, "games": [{"id": 8087671887, "champ": 126, "win": true, "end": 1798239160161, "queue": 420, "mode": "CLASSIC", "pos": "TOP", "kda": [10, 8, 13]}, {"id": 8087193326, "champ": 51, "win": true, "end": 1798209351230, "queue": 420, "mode": "CLASSIC", "pos": "BOTTOM", "kda": [9, 10, 10]}, {"id": 8087171206, "champ": 222, "win": false, "end": 1798207099025, "queue": 420, "mode": "CLASSIC", "pos": "BOTTOM", "kda": [5, 11, 10]}, {"id": 8087135747, "champ": 245, "win": true, "end": 1798202768870, "queue": 420, "mode": "CLASSIC", "pos": "JUNGLE", "kda": [11, 5, 10]}, {"id": 8087096058, "champ": 131, "win": true, "end": 1798198154776, "queue": 420, "mode": "CLASSIC", "pos": "JUNGLE", "kda": [16, 4, 10]}, {"id": 8087085556, "champ": 9, "win": false, "end": 1798196431902, "queue": 420, "mode": "CLASSIC", "pos": "JUNGLE", "kda": [8, 12, 12]}, {"id": 8086440655, "champ": 6, "win": false, "end": 1798122889729, "queue": 420, "mode": "CLASSIC", "pos": "TOP", "kda": [7, 10, 1]}, {"id": 8086401785, "champ": 89, "win": false, "end": 1798120983248, "queue": 420, "mode": "CLASSIC", "pos": "UTILITY", "kda": [6, 10, 22]}, {"id": 8086378513, "champ": 106, "win": false, "end": 1798118296154, "queue": 420, "mode": "CLASSIC", "pos": "TOP", "kda": [5, 11, 5]}, {"id": 8086347540, "champ": 350, "win": true, "end": 1798116068468, "queue": 420, "mode": "CLASSIC", "pos": "UTILITY", "kda": [2, 4, 25]}, {"id": 8086318028, "champ": 420, "win": false, "end": 1798113514544, "queue": 420, "mode": "CLASSIC", "pos": "TOP", "kda": [7, 8, 3]}, {"id": 8085939050, "champ": 31, "win": true, "end": 1798064632319, "queue": 420, "mode": "CLASSIC", "pos": "TOP", "kda": [13, 7, 6]}, {"id": 8085902481, "champ": 777, "win": false, "end": 1798062706489, "queue": 420, "mode": "CLASSIC", "pos": "MIDDLE", "kda": [3, 11, 2]}, {"id": 8085809224, "champ": 74, "win": true, "end": 1798059606520, "queue": 420, "mode": "CLASSIC", "pos": "TOP", "kda": [2, 7, 14]}, {"id": 8085776500, "champ": 164, "win": true, "end": 1798056967967, "queue": 420, "mode": "CLASSIC", "pos": "TOP", "kda": [6, 6, 4]}, {"id": 8085513630, "champ": 59, "win": false, "end": 1798042067022, "queue": 420, "mode": "CLASSIC", "pos": "JUNGLE", "kda": [6, 9, 21]}, {"id": 8085480016, "champ": 412, "win": true, "end": 1798039958459, "queue": 420, "mode": "CLASSIC", "pos": "UTILITY", "kda": [4, 3, 20]}, {"id": 8085454696, "champ": 43, "win": false, "end": 1798038277280, "queue": 420, "mode": "CLASSIC", "pos": "UTILITY", "kda": [5, 9, 8]}, {"id": 8085412357, "champ": 897, "win": true, "end": 1798036034148, "queue": 420, "mode": "CLASSIC", "pos": "TOP", "kda": [12, 10, 12]}, {"id": 8085402730, "champ": 157, "win": false, "end": 1798033669569, "queue": 420, "mode": "CLASSIC", "pos": "TOP", "kda": [7, 8, 1]}, {"id": 8085373534, "champ": 32, "win": true, "end": 1798031923209, "queue": 420, "mode": "CLASSIC", "pos": "JUNGLE", "kda": [15, 7, 12]}, {"id": 8085346076, "champ": 432, "win": false, "end": 1798029414559, "queue": 420, "mode": "CLASSIC", "pos": "UTILITY", "kda": [2, 12, 5]}, {"id": 8085327940, "champ": 62, "win": true, "end": 1798027614381, "queue": 420, "mode": "CLASSIC", "pos": "JUNGLE", "kda": [11, 4, 5]}, {"id": 8085312678, "champ": 134, "win": false, "end": 1798025546194, "queue": 420, "mode": "CLASSIC", "pos": "MIDDLE", "kda": [3, 10, 4]}, {"id": 8085256424, "champ": 28, "win": false, "end": 1798020915960, "queue": 420, "mode": "CLASSIC", "pos": "JUNGLE", "kda": [7, 12, 11]}, {"id": 8084364861, "champ": 22, "win": true, "end": 1797945455342, "queue": 420, "mode": "CLASSIC", "pos": "BOTTOM", "kda": [7, 14, 15]}, {"id": 8084331219, "champ": 58, "win": false, "end": 1797943377433, "queue": 420, "mode": "CLASSIC", "pos": "TOP", "kda": [10, 4, 10]}, {"id": 8084316967, "champ": 2, "win": true, "end": 1797941035922, "queue": 420, "mode": "CLASSIC", "pos": "JUNGLE", "kda": [7, 5, 6]}, {"id": 8084299027, "champ": 902, "win": false, "end": 1797939264355, "queue": 420, "mode": "CLASSIC", "pos": "UTILITY", "kda": [1, 9, 13]}, {"id": 8084266922, "champ": 432, "win": false, "end": 1797935468070, "queue": 420, "mode": "CLASSIC", "pos": "UTILITY", "kda": [8, 4, 16]}, {"id": 8084243426, "champ": 82, "win": true, "end": 1797933278106, "queue": 420, "mode": "CLASSIC", "pos": "TOP", "kda": [15, 5, 5]}, {"id": 8084064838, "champ": 497, "win": true, "end": 1797897436896, "queue": 420, "mode": "CLASSIC", "pos": "UTILITY", "kda": [1, 7, 20]}, {"id": 8084013273, "champ": 202, "win": false, "end": 1797894930694, "queue": 420, "mode": "CLASSIC", "pos": "BOTTOM", "kda": [5, 10, 12]}, {"id": 8083964403, "champ": 75, "win": true, "end": 1797892445356, "queue": 420, "mode": "CLASSIC", "pos": "TOP", "kda": [5, 6, 7]}, {"id": 8083792989, "champ": 85, "win": false, "end": 1797884755513, "queue": 420, "mode": "CLASSIC", "pos": "TOP", "kda": [3, 4, 1]}, {"id": 8083729859, "champ": 799, "win": true, "end": 1797882869419, "queue": 420, "mode": "CLASSIC", "pos": "TOP", "kda": [7, 18, 10]}, {"id": 8083678751, "champ": 24, "win": true, "end": 1797880107315, "queue": 420, "mode": "CLASSIC", "pos": "TOP", "kda": [5, 11, 10]}, {"id": 8083625252, "champ": 64, "win": true, "end": 1797876820992, "queue": 420, "mode": "CLASSIC", "pos": "JUNGLE", "kda": [2, 5, 8]}, {"id": 8083564023, "champ": 60, "win": true, "end": 1797873892985, "queue": 420, "mode": "CLASSIC", "pos": "UTILITY", "kda": [2, 11, 10]}, {"id": 8083530495, "champ": 78, "win": true, "end": 1797871522017, "queue": 420, "mode": "CLASSIC", "pos": "TOP", "kda": [4, 9, 12]}, {"id": 8083500475, "champ": 83, "win": true, "end": 1797869205838, "queue": 420, "mode": "CLASSIC", "pos": "TOP", "kda": [7, 4, 8]}, {"id": 8083452348, "champ": 39, "win": false, "end": 1797867240527, "queue": 420, "mode": "CLASSIC", "pos": "TOP", "kda": [4, 12, 12]}, {"id": 8083391092, "champ": 22, "win": false, "end": 1797862500799, "queue": 420, "mode": "CLASSIC", "pos": "UTILITY", "kda": [4, 15, 9]}, {"id": 8083361659, "champ": 99, "win": true, "end": 1797858985901, "queue": 420, "mode": "CLASSIC", "pos": "UTILITY", "kda": [7, 3, 19]}, {"id": 8083332824, "champ": 57, "win": false, "end": 1797857170784, "queue": 420, "mode": "CLASSIC", "pos": "JUNGLE", "kda": [6, 11, 10]}, {"id": 8083310032, "champ": 516, "win": false, "end": 1797854824660, "queue": 420, "mode": "CLASSIC", "pos": "TOP", "kda": [2, 9, 7]}, {"id": 8083287036, "champ": 267, "win": false, "end": 1797852808946, "queue": 420, "mode": "CLASSIC", "pos": "UTILITY", "kda": [3, 10, 18]}, {"id": 8083276331, "champ": 902, "win": false, "end": 1797850137706, "queue": 420, "mode": "CLASSIC", "pos": "UTILITY", "kda": [0, 0, 0]}, {"id": 8083269761, "champ": 40, "win": true, "end": 1797849679549, "queue": 420, "mode": "CLASSIC", "pos": "UTILITY", "kda": [4, 3, 22]}, {"id": 8083236248, "champ": 16, "win": true, "end": 1797845593680, "queue": 420, "mode": "CLASSIC", "pos": "UTILITY", "kda": [2, 3, 15]}, {"id": 8083234721, "champ": 114, "win": true, "end": 1797843704628, "queue": 420, "mode": "CLASSIC", "pos": "TOP", "kda": [15, 3, 8]}, {"id": 8083223811, "champ": 5, "win": true, "end": 1797841465280, "queue": 420, "mode": "CLASSIC", "pos": "JUNGLE", "kda": [17, 6, 14]}, {"id": 8081694633, "champ": 98, "win": true, "end": 1797713314130, "queue": 420, "mode": "CLASSIC", "pos": "TOP", "kda": [7, 4, 14]}, {"id": 8081630578, "champ": 68, "win": true, "end": 1797710369097, "queue": 420, "mode": "CLASSIC", "pos": "TOP", "kda": [2, 6, 5]}, {"id": 8081591055, "champ": 17, "win": true, "end": 1797708460532, "queue": 420, "mode": "CLASSIC", "pos": "UTILITY", "kda": [6, 4, 10]}, {"id": 8081562896, "champ": 34, "win": true, "end": 1797706935811, "queue": 420, "mode": "CLASSIC", "pos": "UTILITY", "kda": [8, 3, 11]}, {"id": 8081517747, "champ": 122, "win": true, "end": 1797705016440, "queue": 420, "mode": "CLASSIC", "pos": "TOP", "kda": [7, 9, 4]}, {"id": 8081431491, "champ": 235, "win": false, "end": 1797700023600, "queue": 420, "mode": "CLASSIC", "pos": "UTILITY", "kda": [2, 14, 11]}, {"id": 8081368451, "champ": 79, "win": true, "end": 1797697734663, "queue": 420, "mode": "CLASSIC", "pos": "JUNGLE", "kda": [13, 10, 14]}, {"id": 8081337068, "champ": 201, "win": true, "end": 1797694906027, "queue": 420, "mode": "CLASSIC", "pos": "UTILITY", "kda": [5, 5, 29]}, {"id": 8081285967, "champ": 32, "win": false, "end": 1797692171739, "queue": 420, "mode": "CLASSIC", "pos": "UTILITY", "kda": [3, 16, 21]}, {"id": 8081263607, "champ": 103, "win": false, "end": 1797689808703, "queue": 420, "mode": "CLASSIC", "pos": "MIDDLE", "kda": [0, 11, 4]}, {"id": 8081217450, "champ": 19, "win": false, "end": 1797687840899, "queue": 420, "mode": "CLASSIC", "pos": "JUNGLE", "kda": [17, 9, 9]}, {"id": 8081188551, "champ": 12, "win": true, "end": 1797684769688, "queue": 420, "mode": "CLASSIC", "pos": "UTILITY", "kda": [2, 10, 26]}, {"id": 8081156776, "champ": 37, "win": true, "end": 1797682340725, "queue": 420, "mode": "CLASSIC", "pos": "UTILITY", "kda": [4, 8, 29]}], "remakes": [{"id": 8083828359, "champ": 893, "win": true, "end": 1797885184225, "queue": 420, "mode": "CLASSIC", "pos": "TOP", "kda": [0, 0, 0]}, {"id": 8081335544, "champ": 82, "win": true, "end": 1797692597893, "queue": 420, "mode": "CLASSIC", "pos": "TOP", "kda": [0, 0, 0]}], "account": {"id": "", "name": "gigigggigigg#EUW", "region": "euw"}, "live": {"status": "idle", "champ": null}, "owned": {}, "settings": {}, "rolls": {"used": 0, "left": null}}}</script>
+<script>{
+// Freunde-Ansicht: der Stand steckt in der Seite, alles Bedienbare ist aus.
+const RO=window.AZ_SHARE;if(RO)document.body.classList.add('ro');
+const mem={get:()=>{try{return localStorage.azRole||''}catch{return''}},set:v=>{try{localStorage.azRole=v}catch{}}};
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+let S=null,raw='',built='',seen=null,filter='all',role=RO?'':mem.get(),rolling=false,timer,offline=false;
+const Q={400:'Normal',420:'Solo/Duo',430:'Normal',440:'Flex',450:'ARAM',480:'Swiftplay',490:'Schnelles Spiel',700:'Clash',900:'URF',1700:'Arena',1710:'Arena',2400:'ARAM: Chaos'};
+const R={'':'Alle',TOP:'Oben',JUNGLE:'Jungle',MIDDLE:'Mitte',BOTTOM:'ADC',UTILITY:'Support'};if(!(role in R))role='';
+const inRole=(c,r=role)=>!r||(S.roles[c.key]||[]).includes(r),isDone=c=>c.key in S.done,isRev=c=>!isDone(c)&&S.record[c.key]?.[1]>0;
+// Grund, warum ein Champion gerade nicht spielbar ist; leer = spielbar
+const why=c=>{const l=S.live;if(l.blocked?.[c.key])return l.blocked[c.key];
+  if(l.pickable)return l.pickable.includes(c.key)||l.champ==c.key?'':S.owned[c.key]==='owned'?'nicht wählbar':'nicht im Besitz';
+  return Object.keys(S.owned).length&&!S.owned[c.key]?'nicht im Besitz':''};
+// Ein Neuwurf ist frei, wenn der alte Champion nicht mehr geht oder für eine andere Position gewürfelt wurde.
+const freeRoll=p=>!!p&&(!!why(p)||S.live.status==='select'&&!!S.live.position&&!!S.pick.role&&S.pick.role!==S.live.position);
+let lastPos=null;
+const art=(c,kind)=>`https://ddragon.leagueoflegends.com/cdn/img/champion/${kind}/${c.id}_0.jpg`;
+const byKey=k=>S.champs.list.find(c=>c.key===String(k));
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
+const when=t=>new Date(t).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+
+function toast(text,undo,label='Rückgängig'){const t=$('toast');t.lastChild.textContent=label;t.firstChild.textContent=text;t.lastChild.hidden=!undo;t.lastChild.onclick=()=>{t.hidden=true;undo()};t.hidden=false;if(t.matches(':popover-open'))t.hidePopover();t.showPopover(); // über offenen Fenstern
+  fade()}
+// Die Meldung bleibt stehen, bis die Seite wieder zu sehen ist.
+function fade(){clearTimeout(timer);timer=setTimeout(()=>{if(!document.hidden)$('toast').hidden=true},7000)}
+async function post(path,body,acc=S.account.id){
+  try{const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,account:acc})});if(r.status===409){toast('Account wurde gewechselt, nichts geändert');return false}if(r.status===400&&path==='/api/restore'){toast('Diese Sicherung ist beschädigt, nichts geändert');return false}if(!r.ok)throw 0;S=await r.json();raw='';draw();return true}
+  catch{toast('Nicht gespeichert. Läuft der Tracker noch?');return false}}
+async function toggle(key,done,quiet){const c=byKey(key);if(await post('/api/toggle',{key,done})&&!quiet)toast(`${c.name} ${done?'abgehakt':'wieder offen'}`,()=>toggle(key,!done,true))}
+
+function build(){
+  const L={};S.champs.list.forEach(c=>(L[c.name[0].toUpperCase()]??=[]).push(c));
+  const V='https://ddragon.leagueoflegends.com/cdn/'+S.champs.version;
+  // Wand: Buchstabe und Symbole laufen fort; der Buchstabe bleibt mit dem ersten Symbol in einer Zeile.
+  $('wall').innerHTML=Object.entries(L).map(([l,cs])=>`<a href="#l-${esc(l)}" data-l="${esc(l)}" aria-label="Zu ${esc(l)}"><span><b>${esc(l)}</b>${cs.map((c,n)=>`<i data-k="${esc(c.key)}" title="${esc(c.name)}"><img loading="lazy" alt="" src="${esc(V)}/img/champion/${esc(c.id)}.png"></i>${n?'':'</span>'}`).join('')}</a>`).join('');
+  $('list').innerHTML=Object.entries(L).map(([l,cs])=>`<section class="l" data-l="${esc(l)}"><h2 id="l-${esc(l)}">${esc(l)}<span></span></h2>${cs.map(c=>`<button class="c" data-k="${esc(c.key)}"><img loading="lazy" alt="" src="${esc(art(c,'loading'))}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 11l5.5 5.5L18 4" fill="none" stroke="currentColor" stroke-width="3.6"/></svg><span class="gl"></span><span class="tx"><span class="n">${esc(c.name)}</span><span class="r"></span></span></button>`).join('')}</section>`).join('');
+}
+// Farbton der Seite aus dem Splash-Bild: kräftigste Farbgruppe, gerechnet in OKLab.
+function tint(im){const h=hue(im);if(h!==null)document.documentElement.style.setProperty('--h',h)}
+function hue(im){
+  try{const k=document.createElement('canvas'),x=k.getContext('2d',{willReadFrequently:true});k.width=64;k.height=36;x.drawImage(im,0,0,64,36);
+    const d=x.getImageData(0,0,64,36).data,B=Array.from({length:24},()=>[0,0,0]),f=v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4;
+    for(let i=0;i<d.length;i+=4){const r=f(d[i]),g=f(d[i+1]),b=f(d[i+2]),l=Math.cbrt(.4122*r+.5363*g+.0815*b),m=Math.cbrt(.2119*r+.6807*g+.1074*b),s=Math.cbrt(.0883*r+.2817*g+.63*b),
+      a=1.978*l-2.4286*m+.4506*s,c=.0259*l+.7828*m-.8087*s,w=Math.hypot(a,c)**2,o=B[Math.floor((Math.atan2(c,a)/Math.PI+1)*12)%24];o[0]+=w;o[1]+=a*w;o[2]+=c*w}
+    const o=B.reduce((p,q)=>q[0]>p[0]?q:p);return o[0]?Math.round(Math.atan2(o[2],o[1])*180/Math.PI+360)%360:null}catch{return null}}
+// Positionen selbst anpassen
+function posList(){
+  const q=norm($('posq').value),f=$('posf').value,own=new Set(S.custom),pl=Object.entries(R).filter(([r])=>r);
+  const cs=S.champs.list.filter(c=>norm(c.name).includes(q)&&(!f||(f==='own'?own.has(c.key):inRole(c,f))));
+  $('posr').disabled=!own.size;
+  $('posl').innerHTML=cs.map(c=>`<div class="pr" data-k="${esc(c.key)}"><div><b>${esc(c.name)}</b>${own.has(c.key)?'<a href="#" data-x>angepasst, zurücksetzen</a>':''}</div><div class="pb" role="group" aria-label="${esc(c.name)}">${pl.map(([r,n])=>`<button data-r="${r}" aria-pressed="${inRole(c,r)}">${n}</button>`).join('')}</div></div>`).join('')||'<p class="empty" style="padding:16px 0">Kein Champion passt zu dieser Auswahl.</p>';
+}
+$('posf').innerHTML='<option value="">Alle Champions</option>'+Object.entries(R).filter(([r])=>r).map(([r,n])=>`<option value="${r}">Nur ${n}</option>`).join('')+'<option value="own">Nur angepasste</option>';
+$('posb').onclick=()=>{if(S){$('posq').value='';$('posf').value=role;posList();$('pos').showModal()}};
+$('posx').onclick=()=>$('pos').close();$('posq').oninput=$('posf').onchange=()=>posList();
+$('posl').onclick=async e=>{
+  const k=e.target.closest('.pr')?.dataset.k,r=e.target.dataset.r;if(!k)return;
+  if('x' in e.target.dataset){e.preventDefault();if(await post('/api/roles',{key:k,roles:null}))posList();return}
+  if(!r)return;const cur=S.roles[k]||[],roles=cur.includes(r)?cur.filter(x=>x!==r):[...cur,r];
+  if(!await post('/api/roles',{key:k,roles}))return;
+  // Nur diese Zeile auffrischen, damit sie beim Filtern nicht unter dem Mauszeiger verschwindet.
+  for(const b of e.target.parentNode.children)b.setAttribute('aria-pressed',roles.includes(b.dataset.r));$('posr').disabled=!S.custom.length};
+$('posr').onclick=async()=>{if(confirm('Alle eigenen Positionen verwerfen und Riots Vorschläge verwenden?')&&await post('/api/roles',{key:null,roles:null}))posList()};
+
+// Meilensteine: erreichte Zahlen und komplette Buchstaben
+const STEPS=[10,25,50,75,100,125,150];
+function milestones(){
+  const L=S.champs.list,n=L.filter(isDone).length,all=L.length,by={};for(const c of L)(by[c.name[0].toUpperCase()]??=[]).push(c);
+  return{n,all,by,ids:[...STEPS.filter(x=>x<all&&n>=x).map(x=>'n-'+x),...Object.keys(by).filter(l=>by[l].every(isDone)).map(l=>'l-'+l),...(n===all?['all']:[])]}}
+function drawSteps(m){
+  const st=[...STEPS.filter(x=>x<m.all),m.all],nx=st.find(x=>m.n<x),full=m.ids.filter(i=>i[0]==='l').length;
+  $('ms').innerHTML=`<ol aria-label="Meilensteine" style="--p:${100*m.n/m.all}%">${st.map(x=>`<li class="${m.n>=x?'ok':''}" style="left:${100*x/m.all}%">${x}</li>`).join('')}</ol><p>${nx?`Noch ${nx-m.n} bis zum Meilenstein ${nx}.`:'Alle Meilensteine geschafft!'} ${full} von ${Object.keys(m.by).length} Buchstaben komplett.</p>`;
+}
+let partying=false;
+async function party(m){
+  if(RO||offline||partying||!S.champs.list.length||rolling||document.hidden||document.querySelector('dialog[open]'))return;
+  const neu=m.ids.filter(i=>!S.party.includes(i));if(!neu.length)return;
+  partying=true;const a=S.account.id;
+  if(!await post('/api/party',{ids:neu},a)){partying=false;return}
+  const names=cs=>cs.length<2?cs.map(c=>c.name).join(''):cs.slice(0,-1).map(c=>c.name).join(', ')+' und '+cs.at(-1).name;
+  for(const id of neu){
+    const [k,v]=id.split(/-(.*)/),cs=k==='l'?m.by[v]:S.champs.list.filter(isDone);
+    $('pbig').textContent=k==='all'?m.all:v;
+    $('pth').textContent=k==='l'?`Buchstabe ${v} komplett`:k==='all'?'Challenge geschafft!':`${v} Champions geschafft`;
+    $('ptx').textContent=k==='l'?`${names(cs)} ${cs.length>1?'sind':'ist'} abgehakt.`:k==='all'?'Von A bis Z, jeder einzelne Champion. Wahnsinn!':`Noch ${m.all-m.n} bis zum Ende der Challenge.`;
+    $('pim').innerHTML=[...cs].sort(()=>Math.random()-.5).slice(0,6).map(c=>`<img alt="" src="${esc(art(c,'loading'))}">`).join('');
+    $('party').showModal();const stop=confetti();
+    await new Promise(r=>{$('party').onclose=r;$('pok').onclick=()=>{$('party').close();r()}});stop();
+    if(S.account.id!==a)break;
+  }
+  partying=false;
+}
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return()=>{};
+  const cv=$('pcv'),x=cv.getContext('2d'),W=cv.width=cv.clientWidth,H=cv.height=cv.clientHeight,cs=getComputedStyle($('pbig')).color,col=[cs,'#86d4ff','#fff'];
+  const P=Array.from({length:110},(_,i)=>({x:Math.random()*W,y:-Math.random()*H,v:2+Math.random()*3,d:Math.random()*2-1,a:Math.random()*6,s:5+Math.random()*7,c:col[i%3]}));let id,t=0;
+  (function go(){x.clearRect(0,0,W,H);for(const p of P){p.y+=p.v;p.x+=p.d;p.a+=.08;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2*Math.abs(Math.cos(p.a))+1);x.restore()}if(t++<420)id=requestAnimationFrame(go)})();
+  return()=>{cancelAnimationFrame(id);x.clearRect(0,0,W,H)}}
+function pub(){
+  const p=S.share;$('pub').hidden=!p;if(!p)return;
+  $('pubon').hidden=!p.on;$('puboff').hidden=p.on;$('pubt').textContent=p.on?'Live-Link abschalten':'Live-Link einschalten';$('pubt').dataset.on=p.on?'':'1';
+  if($('puburl').value!==p.url)$('puburl').value=p.url;
+  $('pubst').textContent=p.error?'Hochladen klappt gerade nicht. Der Tracker versucht es weiter.':p.status==='aktuell'?`Aktuell, zuletzt hochgeladen ${when(p.at)} Uhr.`:p.status==='lädt hoch'?'Wird gerade hochgeladen …':'Neuer Stand wird in wenigen Minuten hochgeladen.';
+}
+let acc='';
+function draw(){
+  // Accountwechsel: offene Meldung und Einstellungen gehören noch zum alten Account.
+  if(S.account.id!==acc){if(acc){$('toast').hidden=true;document.querySelectorAll('dialog[open]').forEach(d=>d.close())}acc=S.account.id;seen=null}
+  $('who').textContent=S.account.name;
+  const [nm,tag]=S.account.name.split('#'),og=$('opgg');og.hidden=!(nm&&tag&&S.account.region);
+  if(!og.hidden){og.href=`https://op.gg/lol/summoners/${encodeURIComponent(S.account.region)}/${encodeURIComponent(nm)}-${encodeURIComponent(tag)}`;og.title=`${S.account.name} auf op.gg öffnen`}
+  // Zugewiesene Position einmal pro Champion-Auswahl übernehmen; danach zählt dein Klick.
+  if(S.live.status!=='select')lastPos=null;
+  else if(S.live.position&&S.live.position!==lastPos&&!rolling){lastPos=role=S.live.position;mem.set(role)}
+  const list=S.champs.list,live=S.live,lc=live.champ&&byKey(live.champ);
+  $('live').dataset.s=live.status;
+  $('live').textContent={offline:'League-Client nicht geöffnet',idle:'Mit League verbunden',select:'Champion-Auswahl'+(live.position?' · '+R[live.position]:'')+(lc?' · '+lc.name:''),game:'Im Spiel'+(lc?' mit '+lc.name:'')}[live.status];if(RO)$('live').textContent='Stand vom '+when(RO.stamp)+' Uhr';
+  if(!list.length){$('next').textContent='Champions werden geladen …';return}
+  if(built!==S.champs.version){build();built=S.champs.version}
+  const mine=list.filter(c=>inRole(c)),pick=S.pick&&byKey(S.pick.key),open=mine.filter(c=>!isDone(c)),next=open.find(c=>!why(c))||open[0],gone=pick&&why(pick),hero=live.status==='game'&&lc||pick||next||mine.at(-1)||list.at(-1);
+  $('roles').innerHTML=Object.entries(R).map(([r,n])=>{const cs=list.filter(c=>inRole(c,r));return `<button data-r="${r}" aria-pressed="${r===role}">${n}<span>${cs.filter(isDone).length} / ${cs.length}</span></button>`}).join('');
+  $('rs').value=role;
+  if(!RO){$('rollt').textContent=pick?'Nochmal würfeln':role?`Zufalls-Champion: ${R[role]}`:'Zufalls-Champion';const left=S.rolls.left,free=freeRoll(pick),out=left===0&&!free;
+  $('roll').disabled=rolling||out;$('drop').hidden=!pick||left===0;
+  const rv=revs(role),again=rv.filter(c=>c!==pick);$('rev').hidden=!rv.length;$('rev').disabled=rolling||out||!again.length;$('rev').textContent=`Revanche (${rv.length})`;$('rev').title='Würfelt nur unter Champions, die du verloren und noch nicht geschafft hast';
+  $('left').textContent=left===null?'':free?'Dieser Neuwurf ist frei':out?'Kein Neuwurf mehr bis zum nächsten Spiel':S.rolls.used?`Noch ${left} ${left===1?'Neuwurf':'Neuwürfe'}`:''}
+  elo();if(!RO)pub();
+  const m=milestones();drawSteps(m);party(m);
+  if($('stat').open)stats();if($('champ').open)champ();$('dayb').hidden=RO||!S.games.length;
+  $('seg').lastElementChild.textContent=`Revanche (${mine.filter(isRev).length})`;$('revcap').hidden=filter!=='rev';
+  const inGame=live.status==='game'&&lc,show=inGame||pick||next;
+  if(!rolling){$('kicker').textContent=inGame?'Du spielst gerade':pick?(isRev(pick)?'Revanche ausgewürfelt':'Ausgewürfelt')+(S.pick.role?' für '+R[S.pick.role]:'')+(gone?` – ${gone}, bitte neu würfeln`:''):next?'Als Nächstes'+(role?' für '+R[role]:''):'Alles geschafft';
+  $('next').textContent=show?hero.name:role?R[role]+' komplett!':'Challenge komplett!';$('title').textContent=show?hero.title:''}
+  const src=art(hero,'splash'),im=$('splash');
+  if(!rolling&&im.src!==src){im.onerror=()=>im.hidden=true;im.onload=()=>{im.hidden=false;tint(im)};im.src=src}
+  const n=list.filter(isDone).length,w=S.games.filter(g=>g.win).length,l=S.games.length-w;
+  $('sDone').textContent=`${n} / ${list.length}`;$('sW').textContent=w;$('sL').textContent=l;$('sR').textContent=w+l?Math.round(100*w/(w+l))+' %':'–';
+  for(const i of document.querySelectorAll('#wall i')){const c=byKey(i.dataset.k);i.classList.toggle('done',isDone(c));i.classList.toggle('next',!!show&&c===hero)}
+  const q=norm($('q').value);let any=false;const gold=specials();track();
+  document.querySelectorAll('section.l').forEach(s=>{let vis=0,d=0,rn=0,rd=0;const bs=s.querySelectorAll('.c');
+    bs.forEach(b=>{const c=byKey(b.dataset.k),dn=isDone(c),r=S.record[c.key];d+=dn;if(inRole(c)){rn++;rd+=dn}
+      const wt=fresh.has(c.key),au=dn&&!wt&&gold[c.key];b.classList.toggle('done',dn&&!wt);b.classList.toggle('gold',!!au);b.classList.toggle('next',c===(pick||next));b.classList.toggle('ban',!!S.live.blocked?.[c.key]);const no=why(c),rr=b.querySelector('.r');b.classList.toggle('no',!!no);
+      rr.textContent=au||no||(r?`${r[0]} S · ${r[1]} N`:S.owned[c.key]==='free'?'gerade gratis':'');b.setAttribute('aria-label',`${c.name}, ${dn?'geschafft':'offen'}${rr.textContent?', '+rr.textContent:''}`);
+      b.hidden=!(inRole(c)&&norm(c.name).includes(q)&&(filter==='all'||(filter==='rev'?isRev(c):(filter==='done')===dn)));vis+=!b.hidden});
+    s.hidden=!vis;any||=vis>0;s.querySelector('h2 span').textContent=`${rd} von ${rn}`;s.classList.toggle('full',rn>0&&rd===rn);
+    document.querySelector(`#wall [data-l="${s.dataset.l}"]`).classList.toggle('full',d===bs.length)});
+  $('none').hidden=any;if(!any){$('revcap').hidden=true;$('none').textContent=filter==='rev'&&!q?'Hier ist gerade keine Revanche offen.':'Kein Champion passt zu dieser Auswahl.'}
+  $('games').innerHTML=recent().slice(0,30).map(g=>{const c=byKey(g.champ);return `<div class="g${g.re?' re':g.win?'':' lost'}"${g.re?' title="Neustart: zählt weder als Sieg noch als Niederlage"':''}>${c?`<img loading="lazy" alt="" src="${esc(art(c,'splash'))}">`:''}<span class="o">${result(g)}</span><b>${esc(c?c.name:'Unbekannt')}</b><span>${g.kda.map(Number).join(' / ')} · ${esc(Q[g.queue]||g.mode)}<br>${esc(when(g.end))} Uhr</span></div>`}).join('')||`<p class="empty">${RO?'Noch kein Spiel gezählt.':`Noch kein Spiel seit ${esc(when(S.settings.start))} Uhr. Nach deinem nächsten Spiel erscheint das Ergebnis hier von selbst.`}</p>`;
+}
+// Besondere Siege: ohne Tod, oder erst nach mindestens zwei Niederlagen
+function specials(){const o={},l={},won={};for(const g of [...S.games].reverse()){const k=g.champ;if(!g.win){if(!won[k])l[k]=(l[k]||0)+1;continue}
+  if(!won[k]&&l[k]>1)o[k]??=`Im ${l[k]+1}. Versuch`;won[k]=1;if(+g.kda[1]===0)o[k]='Ohne Tod'}return o}
+// Neu geschaffte Karten bleiben grau, bis du sie siehst, und werden dann farbig. Gemerkt wird das je Account im Browser.
+let fresh=new Set,known=null,knownAcc=null;
+function track(){
+  const id='azSeen:'+S.account.name,now=Object.keys(S.done);
+  if(knownAcc!==id){knownAcc=id;fresh=new Set;let v=null;try{v=JSON.parse(localStorage.getItem(id))}catch{}known=new Set(Array.isArray(v)?v:now)}
+  for(const k of now)if(!known.has(k))fresh.add(k);
+  for(const k of [...known,...fresh])if(!(k in S.done)){known.delete(k);fresh.delete(k)}
+  keep();requestAnimationFrame(unlock)}
+function keep(){try{localStorage.setItem(knownAcc,JSON.stringify([...known]))}catch{}}
+function unlock(){
+  if(!fresh.size||rolling||document.hidden||document.querySelector('dialog[open]'))return;
+  let hit=false;for(const k of [...fresh]){const b=document.querySelector(`.c[data-k="${k}"]`),q=b?.getBoundingClientRect();if(!q?.height||q.top<-q.height*.2||q.bottom>innerHeight+q.height*.2)continue;
+    fresh.delete(k);known.add(k);hit=true;
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches)continue;
+    const g=b.querySelector('img').cloneNode(),ln=document.createElement('span');g.className='grey';ln.className='ln';g.style.filter='grayscale(1) brightness(.62)';g.style.transition='none';b.querySelector('img').after(g);b.append(ln);b.classList.add('unlock');
+    setTimeout(()=>{g.remove();ln.remove();b.classList.remove('unlock')},2400)}
+  if(hit){keep();draw()}}
+let tick=0;addEventListener('scroll',()=>{if(fresh.size&&!tick)tick=setTimeout(()=>{tick=0;unlock()},150)},{passive:true});
+document.addEventListener('close',()=>setTimeout(unlock,150),true);
+function goCard(k){const f=()=>document.querySelector(`.c[data-k="${k}"]`);if(f().hidden){$('q').value='';role='';if(!RO)mem.set('');$('seg').firstElementChild.click()}f().scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+// Offene Champions nach Niederlage, die gerade spielbar sind
+function revs(r){return S.champs.list.filter(c=>inRole(c,r)&&isRev(c)&&!why(c))}
+// Rang in Solo/Duo
+const T={IRON:['Eisen','#8d8583'],BRONZE:['Bronze','#b9805a'],SILVER:['Silber','#a9b8c4'],GOLD:['Gold','#e5b64f'],PLATINUM:['Platin','#4fc3b8'],EMERALD:['Smaragd','#3fcf83'],DIAMOND:['Diamant','#8ea2ff'],MASTER:['Meister','#c97bf0'],GRANDMASTER:['Großmeister','#ff6b62'],CHALLENGER:['Herausforderer','#7fd8ff']},TK=Object.keys(T),apex=t=>TK.indexOf(t)>6;
+// Durchgehende LP-Skala: eine Division sind 100 LP, ab Meister zählen nur noch LP.
+const lpOf=r=>apex(r.tier)?2800+r.lp:TK.indexOf(r.tier)*400+['IV','III','II','I'].indexOf(r.div)*100+r.lp;
+const tierName=r=>r.tier?`<svg viewBox="0 0 14 16" aria-hidden="true"><path d="M7 0l7 3v6c0 4-3.500 6-7 7-3.500-1-7-3-7-7V3z" fill="${T[r.tier][1]}"/></svg>${T[r.tier][0]}${r.div?' '+esc(r.div):''}`:'Ohne Rang';
+function elo(){
+  const {start:a,now:b}=S.rank||{},lp=r=>r.tier?`${Number(r.lp)} LP`:'noch nicht platziert';$('rk').hidden=!b;$('elo').hidden=!a&&!b;
+  if(b)$('rk').innerHTML=tierName(b)+(b.tier?` · ${lp(b)}`:'');if(!a&&!b)return;
+  const d=a?.tier&&b?.tier?lpOf(b)-lpOf(a):null,ed=t=>RO?'':`<button data-e>${t}</button>`;
+  $('elo').innerHTML=`<div><span>Gestartet mit</span><b>${a?tierName(a):'–'}</b>${a?`<span>${lp(a)}</span>`:RO?'<span>nicht eingetragen</span>':''}${ed(a?'Ändern':'Startrang eintragen')}</div><div><span>Aktuell, Solo/Duo</span><b>${b?tierName(b):'–'}</b><span>${b?lp(b):'noch nicht bekannt'}</span></div><div><span>Seit dem Start</span><b class="${d>0?'up':d<0?'dn':''}">${d===null?'–':`${d>0?'+':d<0?'−':'±'}${Math.abs(d)} LP`}</b><span>${d===null?(a?'':'Startrang fehlt noch'):'eine Division sind 100 LP'}</span></div>`;
+}
+const rkForm=()=>{const t=$('rkt').value;$('rkdl').hidden=!t||apex(t);$('rkll').hidden=!t;$('rkl').disabled=!t;$('rkl').max=apex(t)?9999:100};
+$('rkt').innerHTML=TK.map(t=>`<option value="${t}">${T[t][0]}</option>`).join('')+'<option value="">Ohne Rang</option>';$('rkt').onchange=rkForm;
+$('elo').onclick=e=>{if(!e.target.closest('[data-e]'))return;const r=S.rank.start||S.rank.now||{tier:'GOLD',div:'IV',lp:0};$('rkt').value=r.tier;$('rkd').value=r.div||'IV';$('rkl').value=S.rank.start?r.lp:'';rkForm();$('rank').showModal()};
+$('rkx').onclick=()=>$('rank').close();
+$('rkf').onsubmit=async e=>{e.preventDefault();const t=$('rkt').value;if(await post('/api/rank',{start:{tier:t,div:$('rkd').value,lp:t?+$('rkl').value:0}}))$('rank').close()};
+// Champion-Fenster
+let shown='';
+const num=x=>x.toLocaleString('de-DE',{maximumFractionDigits:1}),pct=(a,b)=>b?Math.round(100*a/b)+' %':'–',avg=(gs,i)=>gs.reduce((a,g)=>a+g.kda[i],0)/gs.length;
+function champ(){
+  const c=byKey(shown);if(!c)return;
+  const all=recent().filter(g=>String(g.champ)===shown),G=all.filter(g=>!g.re),w=G.filter(g=>g.win).length,d=S.done[shown],src=art(c,'splash'),po={};for(const g of G)if(R[g.pos])po[g.pos]=(po[g.pos]||0)+1;
+  if($('chi').getAttribute('src')!==src)$('chi').src=src;
+  $('chn').textContent=c.name;$('cht').textContent=c.title;
+  const au=specials()[shown];$('chst').className=d?'ok':'';$('chst').textContent=d&&au?`Geschafft, Goldkarte: ${au==='Ohne Tod'?'ohne Tod gewonnen':'i'+au.slice(1)+' gewonnen'}`:d==='manual'?'Geschafft, von Hand abgehakt':d?'Geschafft':isRev(c)?'Noch offen, Revanche fällig':'Noch offen';
+  $('chk').innerHTML=`<div><b>${G.length}</b><span>${G.length===1?'Spiel':'Spiele'}${G.length?` · ${w} S ${G.length-w} N`:''}</span></div><div><b>${pct(w,G.length)}</b><span>Siegquote</span></div><div><b>${G.length?[0,1,2].map(i=>num(avg(G,i))).join(' / '):'–'}</b><span>Ø K / D / A</span></div>`;
+  const played=Object.entries(po).sort((a,b)=>b[1]-a[1]).map(([r,n])=>`${R[r]} (${n})`).join(', '),can=(S.roles[shown]||[]).map(r=>R[r]).join(', ');
+  $('chp').textContent=[played&&`Gespielt als ${played}.`,can&&`Geeignet für ${can}.`].filter(Boolean).join(' ');
+  $('chg').innerHTML=all.map(g=>`<li class="${g.re?'re':g.win?'':'lost'}"><b>${result(g)}</b><div>${g.kda.map(Number).join(' / ')} · ${esc(Q[g.queue]||g.mode)}${R[g.pos]?' · '+R[g.pos]:''}</div><span>${esc(when(g.end))} Uhr</span></li>`).join('')||'<li style="display:block;border:0"><span>Noch kein gezähltes Spiel mit diesem Champion.</span></li>';
+  $('chb').textContent=d?'Haken entfernen':'Als geschafft abhaken';$('chb').classList.toggle('hot',!d);
+}
+function openChamp(k){shown=String(k);champ();$('champ').showModal();$('champ').scrollTop=0}
+$('chx').onclick=()=>$('champ').close();$('champ').onclick=e=>{if(e.target===$('champ'))$('champ').close()};
+$('chb').onclick=()=>toggle(shown,!(shown in S.done),true);
+
+// Tagesrückblick als Bild. Ein Tag geht bis 5 Uhr früh, damit ein langer Abend zusammenbleibt.
+const dayOf=t=>{const d=new Date(t-5*36e5);return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()};
+// Tag, an dem ein Champion zum ersten Mal geschafft wurde
+function firsts(){const f={};for(const g of [...S.games].reverse())if((g.win||S.settings.rule==='played')&&S.done[g.champ]&&!(g.champ in f))f[g.champ]=g;return f}
+const load=src=>new Promise(r=>{const i=new Image;i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+let dayNo=0;
+async function drawDay(){
+  const day=+$('days').value,no=++dayNo,G=S.games.filter(g=>dayOf(g.end)===day).reverse();if(!G.length)return;
+  const f=firsts(),neu=G.filter(g=>f[g.champ]===g),later=Object.values(f).filter(g=>dayOf(g.end)>day).length,all=S.champs.list.length,done=S.champs.list.filter(isDone).length-later;
+  const w=G.filter(g=>g.win).length,two=G.length>8,max=16,sh=G.slice(-max),more=G.length-sh.length,star=byKey((neu.at(-1)||G.findLast(g=>g.win)||G.at(-1)).champ),name=S.account.name.split('#')[0];
+  $('dayd').disabled=$('dayk').disabled=true;
+  const [bg,...im]=await Promise.all([star&&load(art(star,'splash')),...sh.map(g=>{const c=byKey(g.champ);return c&&load(art(c,two?'splash':'loading'))}),...['700 40px "Barlow Condensed"','600 40px "Barlow Condensed"','500 30px Barlow','700 30px Barlow'].map(x=>document.fonts.load(x).catch(()=>{}))]);
+  if(no!==dayNo)return;
+  const cv=$('dayc'),x=cv.getContext('2d'),W=1600,H=900,M=70,h=(bg&&hue(bg))??200,deep=a=>`oklch(.13 .012 ${h} / ${a})`,hot=`oklch(.82 .13 ${h})`,ink='#f6f6f7',soft='#bfc1c6',big='"Barlow Condensed","Arial Narrow",sans-serif',txt='Barlow,"Segoe UI",sans-serif';
+  const cover=(i,X,Y,w,h,py)=>{const s=Math.max(w/i.width,h/i.height),a=w/s,b=h/s;x.drawImage(i,(i.width-a)/2,(i.height-b)*py,a,b,X,Y,w,h)};
+  const say=(s,X,Y,font,col,al='left',mw)=>{x.textAlign=al;x.fillStyle=col;x.font=font;if(mw){let z=+font.match(/(\d+)px/)[1];while(x.measureText(s).width>mw&&z>12)x.font=font.replace(/\d+px/,--z+'px')}x.fillText(s,X,Y)};
+  const grad=(a,b,c,d,...st)=>{const g=x.createLinearGradient(a,b,c,d);st.forEach(([o,k])=>g.addColorStop(o,k));x.fillStyle=g;x.fillRect(0,0,W,H)};
+  x.globalAlpha=1;x.fillStyle=deep(1);x.fillRect(0,0,W,H);if(bg)cover(bg,0,0,W,H,.1);
+  grad(0,0,W,0,[0,deep(.92)],[.45,deep(.6)],[1,deep(.1)]);grad(0,0,0,H,[0,deep(.5)],[.25,deep(0)],[.55,deep(.85)],[1,deep(1)]);
+  x.textBaseline='alphabetic';
+  x.fillStyle=ink;x.beginPath();x.roundRect(M,56,52,52,11);x.fill();x.strokeStyle=deep(1);x.lineWidth=5.8;x.beginPath();x.moveTo(M+14.6,70.6);x.lineTo(M+37.4,70.6);x.lineTo(M+14.6,93.4);x.lineTo(M+37.4,93.4);x.stroke();
+  say('A–Z-Challenge',M+70,96,`700 42px ${big}`,ink);say(name,W-M,94,`700 32px ${txt}`,ink,'right',700);
+  say(new Date(day).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),M,214,`500 32px ${txt}`,hot);
+  const n=neu.length,head=n?`${n} ${n===1?'neuer Champion':'neue Champions'}`:`${G.length} ${G.length===1?'Spiel':'Spiele'}`;
+  say(head,M-4,340,`700 140px ${big}`,ink,'left',W-2*M);
+  say(`${G.length} ${G.length===1?'Spiel':'Spiele'}  ·  ${w} ${w===1?'Sieg':'Siege'}  ·  ${G.length-w} ${G.length-w===1?'Niederlage':'Niederlagen'}  ·  ${pct(w,G.length)} Siegquote`,M,400,`500 34px ${txt}`,ink,'left',W-2*M);
+  // Bis 8 Spiele eine Reihe hoher Karten, darüber zwei Reihen quer.
+  const gap=18,cols=two?Math.ceil(sh.length/2):8,cw=(W-2*M-gap*(cols-1))/cols,ch=two?136:270;
+  sh.forEach((g,i)=>{const X=M+i%cols*(cw+gap),top=(two?448:456)+Math.floor(i/cols)*(ch+gap),c=byKey(g.champ),ne=neu.includes(g);x.save();x.beginPath();x.roundRect(X,top,cw,ch,12);x.clip();x.fillStyle='#333';x.fillRect(X,top,cw,ch);
+    if(!g.win)x.filter='grayscale(.85) brightness(.7)';if(im[i])cover(im[i],X,top,cw,ch,.15);x.filter='none';
+    const gr=x.createLinearGradient(0,top+ch*.5,0,top+ch);gr.addColorStop(0,deep(0));gr.addColorStop(1,deep(.95));x.fillStyle=gr;x.fillRect(X,top,cw,ch);
+    x.fillStyle=g.win?'#7cc7f5':'#ff929c';x.fillRect(X,top,cw,two?30:36);say(g.win?'Sieg':'Niederlage',X+cw/2,top+(two?22:26),`700 ${two?20:22}px ${txt}`,g.win?'#06202f':'#380a10','center');
+    say(c?c.name:'Unbekannt',X+cw/2,top+ch-(two?38:46),`600 ${two?30:32}px ${big}`,ink,'center',cw-16);say(g.kda.map(Number).join(' / '),X+cw/2,top+ch-(two?13:16),`500 ${two?20:21}px ${txt}`,soft,'center');x.restore();
+    if(ne){x.strokeStyle=hot;x.lineWidth=5;x.beginPath();x.roundRect(X-2,top-2,cw+4,ch+4,14);x.stroke()}});
+  if(more)say(`und ${more} ${more===1?'früheres Spiel':'frühere Spiele'}`,W-M,400,`500 24px ${txt}`,soft,'right');
+  x.fillStyle='#ffffff30';x.beginPath();x.roundRect(M,786,W-2*M,14,7);x.fill();if(done){x.fillStyle=hot;x.beginPath();x.roundRect(M,786,Math.max(14,(W-2*M)*done/all),14,7);x.fill()}
+  say(`${done} von ${all} Champions geschafft`,M,844,`700 30px ${txt}`,ink);if(n)say('Umrandet: neu geschafft',W-M,844,`500 24px ${txt}`,soft,'right');
+  cv.setAttribute('aria-label',`${head}. ${G.length} Spiele, ${w} Siege. ${done} von ${all} Champions geschafft.`);$('dayd').disabled=$('dayk').disabled=false;
+}
+$('dayb').onclick=()=>{
+  const ds=[...new Set(S.games.map(g=>dayOf(g.end)))],td=dayOf(Date.now());
+  $('days').innerHTML=ds.map(d=>`<option value="${d}">${d===td?'Heute, ':''}${new Date(d).toLocaleDateString('de-DE',{weekday:d===td?undefined:'long',day:'2-digit',month:'2-digit',year:'numeric'})}</option>`).join('');
+  $('day').showModal();drawDay()};
+$('days').onchange=drawDay;$('dayx').onclick=()=>$('day').close();
+const png=()=>new Promise((r,j)=>$('dayc').toBlob(b=>b?r(b):j(),'image/png'));
+$('dayk').onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':png()})]);toast('Bild kopiert. In Discord mit Strg+V einfügen.')}catch{toast('Kopieren ging nicht. Nimm bitte „Herunterladen“.')}};
+$('dayd').onclick=async()=>{const a=document.createElement('a'),d=new Date(+$('days').value),z=n=>String(n).padStart(2,'0');a.href=URL.createObjectURL(await png());a.download=`A-Z-Challenge-${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)};
+
+// Neustarts stehen in der Liste, zählen aber nirgends mit.
+function recent(){return[...S.games,...(S.remakes||[]).map(g=>({...g,re:true}))].sort((a,b)=>b.end-a.end)}
+function result(g){return g.re?'Neustart':g.win?'Sieg':'Niederlage'}
+function news(){const all=recent(),ids=new Set(all.map(g=>g.id));
+  if(seen){const g=all.find(g=>!seen.has(g.id)),c=g&&byKey(g.champ);if(c)toast(`${result(g)} mit ${c.name}${g.re?' – zählt nicht':S.done[c.key]?' – abgehakt':''}`,!g.re&&fresh.has(c.key)&&(()=>goCard(c.key)),'Karte ansehen')}seen=ids}
+async function poll(){
+  try{const t=await(await fetch('/api/state')).text();if(t!==raw||offline){S=JSON.parse(t);raw=t;offline=false;draw();news()}else party(milestones())}
+  catch{offline=true;$('live').dataset.s='offline';$('live').textContent='Tracker läuft nicht. Bitte „Challenge starten“ öffnen.'}
+  setTimeout(poll,S?.live.status==='select'?1500:3000)}
+
+// Hochrechnung aus dem bisherigen Tempo; von Hand abgehakte Champions zählen beim Tempo nicht mit.
+function forecast(G){
+  const L=S.champs.list,done=L.filter(isDone),open=L.length-done.length,pl=done.filter(c=>S.done[c.key]!=='manual'&&c.key in S.record).length;
+  if(!open)return'<p class="empty">Alle Champions sind geschafft. Hier gibt es nichts mehr vorherzusagen.</p>';
+  if(pl<5)return`<p class="empty">Die Prognose erscheint ab 5 gespielten und geschafften Champions. Bisher sind es ${pl}.</p>`;
+  const per=G.length/pl,left=Math.ceil(open*per),now=RO?RO.stamp:Date.now(),days=Math.round((dayOf(now)-dayOf(G[0].end))/864e5)+1,pd=G.length/days,end=new Date(now);end.setDate(end.getDate()+Math.ceil(left/pd));
+  const st=[...STEPS.filter(x=>x<L.length),L.length].find(x=>done.length<x),ms=Math.ceil((st-done.length)*per),far=left/pd>330;
+  return`<div class="k" id="fc"><div><b>≈ ${left}</b><span>${left===1?'Spiel':'Spiele'} bis zum Ziel</span></div><div><b>${end.toLocaleDateString('de-DE',far?{month:'short',year:'numeric'}:{day:'numeric',month:'short'})}</b><span>voraussichtlich geschafft</span></div>${st<L.length?`<div><b>≈ ${ms}</b><span>${ms===1?'Spiel':'Spiele'} bis Meilenstein ${st}</span></div>`:''}</div><p class="fine">Gerechnet mit deinem bisherigen Tempo: ${num(per)} Spiele pro geschafftem Champion und ${num(pd)} Spiele am Tag, Tage ohne Spiel eingerechnet.${G.length<50?' Mit mehr Spielen wird die Prognose genauer.':''}</p>`}
+function records(G){
+  const kd=g=>(+g.kda[0]+ +g.kda[2])/Math.max(1,+g.kda[1]),K=g=>g.kda.map(Number).join(' / '),top=f=>G.reduce((a,g)=>f(g)>f(a)?g:a),day=t=>new Date(t).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'});
+  const card=(l,v,g,sub,d)=>{const c=byKey(g.champ);return`<button ${d?`data-d="${d}"${RO?' disabled':''}`:c?`data-k="${esc(c.key)}"`:'disabled'}>${c?`<img alt="" src="${esc(art(c,'splash'))}">`:''}<span>${l}</span><b>${v}</b><span class="s">${sub||`${esc(c?c.name:'Unbekannt')}, ${K(g)}<br>${result(g)} am ${day(g.end)}`}</span></button>`};
+  const a=top(g=>+g.kda[0]),b=top(g=>+g.kda[2]),c=top(kd),e=top(g=>g.win?-g.kda[1]*1e4+kd(g):-1e9),D={},f=Object.values(firsts());
+  for(const g of G){const o=D[dayOf(g.end)]??={n:0,w:0,l:0,g};g.win?o.w++:o.l++;if(f.includes(g)){o.n++;o.g=g}else if(!o.n&&g.win)o.g=g}
+  const [t,o]=Object.entries(D).sort(([,x],[,y])=>y.n-x.n||y.w-x.w||x.l-y.l)[0];
+  return`<div id="rec">${card('Meiste Kills',+a.kda[0],a)}${card('Meiste Assists',+b.kda[2],b)}${card('Bestes KDA',+c.kda[1]?num(kd(c)):'Perfekt',c)}${e.win?card('Wenigste Tode bei Sieg',+e.kda[1],e):''}${card('Bester Tag',o.n?`${o.n} neu`:`${o.w} ${o.w===1?'Sieg':'Siege'}`,o.g,`${new Date(+t).toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'2-digit'})}<br>${o.w} ${o.w===1?'Sieg':'Siege'}, ${o.l} ${o.l===1?'Niederlage':'Niederlagen'}`,t)}</div>`}
+function stats(){
+  const G=[...S.games].reverse(),n=G.length,w=G.filter(g=>g.win).length;
+  if(!n){$('statc').innerHTML='<p class="empty">Noch kein gezähltes Spiel. Nach deinem ersten Spiel steht hier deine Auswertung.</p>';return}
+  let run=0,best=0;for(const g of G){run=g.win?Math.max(run,0)+1:Math.min(run,0)-1;best=Math.max(best,run)}
+  const by={};for(const g of G)(by[g.champ]??=[]).push(g);
+  const rows=Object.entries(by).map(([k,gs])=>{const f=gs.findIndex(g=>g.win),s=i=>avg(gs,i);
+    return{k,c:byKey(k),name:byKey(k)?.name||'Unbekannt',n:gs.length,tries:f<0?gs.length:f+1,won:f>=0,w:gs.filter(g=>g.win).length,kda:[0,1,2].map(s)}}).sort((a,b)=>b.tries-a.tries||a.name.localeCompare(b.name));
+  const ok=rows.filter(r=>r.won),un=G.filter(g=>!g.pos).length;
+  // Schwierig ist, was mindestens eine Niederlage vor dem ersten Sieg gekostet hat.
+  const hard=rows.filter(r=>r.c&&(r.tries>1||!r.won)).sort((a,b)=>b.tries-a.tries||a.won-b.won||a.name.localeCompare(b.name)).slice(0,10);
+  $('statc').innerHTML=`<div class="k"><div><b>${Math.abs(run)}</b><span>${run>0?(run===1?'Sieg':'Siege'):(run===-1?'Niederlage':'Niederlagen')} in Folge, aktuell</span></div><div><b>${best}</b><span>längste Siegesserie</span></div><div><b>${pct(w,n)}</b><span>Siegquote aus ${n} ${n===1?'Spiel':'Spielen'}</span></div><div><b>${ok.length?num(ok.reduce((a,r)=>a+r.tries,0)/ok.length):'–'}</b><span>Versuche bis zum Sieg im Schnitt</span></div></div>
+<h3>Prognose</h3>${forecast(G)}
+<h3>Deine Rekorde</h3>${records(G)}
+<h3>Siegquote je Position</h3>${Object.entries(R).filter(([r])=>r).map(([r,name])=>{const g=G.filter(x=>x.pos===r),a=g.filter(x=>x.win).length;return `<div class="q" title="${name}: ${a} Siege, ${g.length-a} Niederlagen"><strong>${name}</strong><div>${g.length?`<i style="width:${100*a/g.length}%"></i>`:'&nbsp;'}</div><span>${g.length?`<b>${pct(a,g.length)}</b> · ${a} S ${g.length-a} N`:'kein Spiel'}</span></div>`}).join('')}${un?`<p class="fine">${un} ${un===1?'Spiel':'Spiele'} ohne erkennbare Position, zum Beispiel ARAM.</p>`:''}
+<h3>Schwierigste Champions</h3>${hard.length?`<ol id="hard">${hard.map(r=>`<li><button data-k="${esc(r.k)}"><span class="no">${hard.findIndex(x=>x.tries===r.tries)+1}</span><img alt="" src="${esc(art(r.c,'loading'))}"><span><b>${esc(r.name)}</b><span class="s">${r.won?`im ${r.tries}. Versuch geschafft`:`${r.tries} ${r.tries===1?'Niederlage':'Niederlagen'}, noch kein Sieg`}</span></span><span class="tr" aria-hidden="true">${'<i></i>'.repeat(r.won?r.tries-1:r.tries)}${r.won?'<i class="w"></i>':''}</span></button></li>`).join('')}</ol><p class="fine">Jedes Kästchen ist ein Versuch: rot verloren, blau gewonnen.</p>`:'<p class="empty">Bisher hast du jeden Champion im ersten Versuch gewonnen.</p>'}
+<h3>Alle gespielten Champions</h3><div class="tw"><table><thead><tr><th>Champion</th><th>Bis zum Sieg</th><th>Bilanz</th><th>Ø K / D / A</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td>${r.tries} ${r.tries===1?'Versuch':'Versuche'}${r.won?'':', noch offen'}</td><td>${r.w} S ${r.n-r.w} N</td><td>${r.kda.map(num).join(' / ')}</td></tr>`).join('')}</tbody></table></div>`;
+}
+$('statb').onclick=()=>{if(S){stats();$('stat').showModal()}};
+$('statc').onclick=e=>{const b=e.target.closest('#hard button,#rec button');if(!b)return;if(b.dataset.d){$('dayb').onclick();$('days').value=b.dataset.d;drawDay()}else openChamp(b.dataset.k)};
+$('statx').onclick=()=>$('stat').close();
+async function roll(rev){
+  if(!S||rolling)return;const r=role,a=S.account.id,free=freeRoll(S.pick&&byKey(S.pick.key)),open=S.champs.list.filter(c=>inRole(c,r)&&!isDone(c)&&!why(c)&&(!rev||isRev(c)));
+  if(!open.length)return toast(r?`Für ${R[r]} ist gerade kein offener Champion spielbar`:'Gerade ist kein offener Champion spielbar');
+  const rest=open.filter(c=>c.key!==S.pick?.key),pool=rest.length?rest:open,any=()=>pool[Math.floor(Math.random()*pool.length)],win=any();
+  rolling=true;$('roll').disabled=$('rev').disabled=true;
+  // Erst speichern, dann zeigen: Wer das Fenster schließt, bekommt keinen Gratiswurf.
+  if(await post('/api/pick',{key:win.key,role:r||null,free},a)&&pool.length>1&&!document.hidden&&!matchMedia('(prefers-reduced-motion:reduce)').matches)await reel(win,pool,(rev?'Revanche':'Zufalls-Champion')+(r?' für '+R[r]:''));
+  rolling=false;draw();const im=$('splash');if(!im.hidden&&im.complete&&im.naturalWidth)tint(im)}
+// Kartenband, das beim Gewinner stehen bleibt. Ein Klick überspringt.
+async function reel(win,pool,label){
+  const d=$('reel'),st=$('rls'),at=29,L=[],nap=t=>new Promise(f=>setTimeout(f,t)),stop=()=>new Promise(f=>{d.onclick=f;d.onclose=f});let bag=[],bg=null;
+  for(let i=0;i<36;i++){if(i===at){L.push(win);continue}
+    if(!bag.length)bag=[...pool].sort(()=>Math.random()-.5);
+    const j=bag.findIndex(c=>c!==L.at(-1)&&(Math.abs(i-at)>1||c!==win));L.push(bag.splice(Math.max(j,0),1)[0])}
+  load(art(win,'splash')).then(i=>bg=i);
+  d.classList.remove('hit');$('rlk').textContent=label;$('rln').textContent='';
+  st.innerHTML=L.map((c,i)=>`<div${i===at?' class="w"':''}><img alt="" src="${esc(art(c,'loading'))}"></div>`).join('');
+  const pos=i=>`translateX(calc(var(--w)*${-i-.5} - ${i*14}px))`;st.style.transform=pos(5);d.showModal();
+  let out=stop();await Promise.race([Promise.all([...st.querySelectorAll('img')].map(i=>i.decode().catch(()=>{}))),nap(1500),out]);
+  if(d.open){const m=st.animate([{transform:pos(5)},{transform:pos(at)}],{duration:3800,easing:'cubic-bezier(.25,.5,.4,1)'});st.style.transform=pos(at);
+    await Promise.race([m.finished,nap(4100),out]);m.finish()}
+  if(d.open){if(bg)tint(bg);$('rln').innerHTML=`${esc(win.name)}<span>${esc(win.title)}</span>`;d.classList.add('hit');out=stop();await Promise.race([nap(1900),out])}
+  d.onclick=d.onclose=null;if(d.open)d.close()}
+$('roll').onclick=()=>roll(false);$('rev').onclick=()=>roll(true);
+$('drop').onclick=()=>!rolling&&post('/api/pick',{key:null});
+$('roles').onclick=e=>{const b=e.target.closest('button');if(!b||rolling)return;role=b.dataset.r;if(!RO)mem.set(role);draw();$('roles').querySelector('[aria-pressed=true]').focus()};
+$('rs').innerHTML=Object.entries(R).map(([r,n])=>`<option value="${r}">${r?n:'Alle Positionen'}</option>`).join('');
+$('rs').onchange=()=>{if(!S||rolling)return;role=$('rs').value;if(!RO)mem.set(role);draw()};
+$('list').onclick=e=>{const b=e.target.closest('.c');if(b)openChamp(b.dataset.k)};
+// Glanz und leichte Neigung folgen der Maus
+$('list').onpointermove=e=>{const b=e.target.closest('.c.done');if(!b||e.pointerType!=='mouse'||b.classList.contains('unlock'))return;const q=b.getBoundingClientRect(),x=(e.clientX-q.left)/q.width,y=(e.clientY-q.top)/q.height;b.style.setProperty('--mx',100*x+'%');b.style.setProperty('--my',100*y+'%');
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)b.style.transform=`perspective(700px) rotateX(${(.5-y)*14}deg) rotateY(${(x-.5)*14}deg)`};
+$('list').addEventListener('pointerout',e=>{const b=e.target.closest('.c');if(b&&!b.contains(e.relatedTarget))b.style.transform=''});
+$('q').oninput=()=>S&&draw();
+$('seg').onclick=e=>{const f=e.target.dataset.f;if(!f||!S)return;filter=f;for(const b of $('seg').children)b.setAttribute('aria-pressed',b===e.target);draw()};
+$('cfg').onclick=()=>{if(!S)return;const s=S.settings,d=new Date(s.start);$('rule').value=s.rule;$('modes').value=s.modes;$('rerolls').value=s.rerolls??'';bakList();$('start').value=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16);$('dlg').showModal()};
+$('shareb').onclick=()=>$('share').showModal();$('pubt').onclick=()=>post('/api/share',{on:!!$('pubt').dataset.on});
+$('pubcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('puburl').value)}catch{$('puburl').select();document.execCommand('copy')}$('pubcopy').textContent='Kopiert';setTimeout(()=>$('pubcopy').textContent='Kopieren',2000)};
+$('sharex').onclick=()=>$('share').close();
+async function bakList(){
+  const s=$('baks');let l=[];try{l=await(await fetch('/api/backups')).json()}catch{}
+  const K={vorher:' · vor Wiederherstellung',neubeginn:' · vor Neubeginn'};
+  s.innerHTML=l.map(b=>`<option value="${esc(b.name)}">${esc(when(b.at))} Uhr · ${b.done===null?'ohne diesen Account':Number(b.done)+' geschafft'}${K[b.kind]||''}</option>`).join('')||'<option value="">Noch keine Sicherung</option>';$('bakr').disabled=!l.length}
+async function bakRestore(body,label){
+  if(!confirm(`${label} wiederherstellen? Das betrifft alle Accounts in der Sicherung. Dein jetziger Stand wird vorher gesichert.`))return;
+  seen=null;if(await post('/api/restore',body)){$('dlg').close();seen=null;toast('Sicherung wiederhergestellt')}}
+$('bakr').onclick=()=>bakRestore({name:$('baks').value},'Stand vom '+$('baks').selectedOptions[0].textContent.split(' · ')[0]);
+$('bakf').onclick=()=>$('baki').click();
+$('baki').onchange=async()=>{const f=$('baki').files[0];$('baki').value='';if(!f)return;let data;try{data=JSON.parse(await f.text())}catch{}
+  if(!data?.accounts)return toast('Das ist keine Sicherung dieser Challenge');bakRestore({data},`Die Datei „${f.name}“`)};
+$('cancel').onclick=()=>$('dlg').close();
+$('form').onsubmit=async e=>{e.preventDefault();seen=null;if(await post('/api/settings',{rule:$('rule').value,modes:$('modes').value,rerolls:$('rerolls').value===''?null:+$('rerolls').value,start:+new Date($('start').value)}))$('dlg').close()};
+$('reset').onclick=async()=>{if(confirm(`Alle Haken von ${S.account.name||'diesem Account'} entfernen und ab jetzt neu zählen?`)&&await post('/api/reset',{}))$('dlg').close()};
+// Live-Link: alle drei Minuten nachsehen, ob ein neuerer Stand hochgeladen wurde.
+async function refresh(){
+  try{const t=await(await fetch(location.pathname,{cache:'no-cache'})).text(),m=t.match(/window\.AZ_SHARE=(.*?)<\/script>/),n=m&&JSON.parse(m[1]);if(n&&n.stamp>RO.stamp){RO.stamp=n.stamp;S=n.state;draw()}}catch{}
+  setTimeout(refresh,18e4)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)fade();if(S?.champs.list.length){unlock();party(milestones())}});
+if(RO){S=RO.state;$('act').remove();document.querySelectorAll('.own').forEach(b=>b.hidden=true);draw();if(location.protocol==='https:')setTimeout(refresh,18e4)}else poll();
+}</script></body></html>
